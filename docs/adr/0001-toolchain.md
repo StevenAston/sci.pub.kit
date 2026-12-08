@@ -13,7 +13,8 @@ Findings from trials on Linux (2026-12-08, Quarto 1.11.9):
 
 - **Quarto** 1.11.9 is on conda-forge for `win-64` and `linux-64` and bundles Pandoc 3.10. Verified installed and run on Windows (Steve) and Linux.
 - **`quarto install tinytex`** has no version option. It installs the latest TinyTeX release (v2026.12.04 on the day of testing: TeX Live 2026, pdfTeX 1.40.29) in about 36 s and sets the package repository to `https://tlnet.yihui.org`.
-- A pdfLaTeX render loading `mhchem` (v4), `siunitx` and `newunicodechar` fetched **only `newunicodechar`** on first use; `mhchem`, `siunitx` and `hyperref` are already in TinyTeX's default set.
+- A pdfLaTeX render loading `mhchem` (v4), `siunitx` and `newunicodechar` fetched only `newunicodechar` on first use with **Quarto's** TinyTeX (`quarto install tinytex`, about 323 packages).
+- **Correction (2026-12-08, from the first CI run):** the official install scripts used in CI install the smaller **TinyTeX-1** bundle (about 121 packages). On that, Quarto's default PDF template also needs `koma-script` (the `scrartcl` class) and `caption`, and `mhchem` and `siunitx` are missing too. All five are now in `tex-packages.txt`; verified on a fresh TinyTeX-1 v2026.12.04 with `latex-auto-install: false`. Keeping the small bundle in CI is deliberate: it makes `tex-packages.txt` the complete list of what the kit depends on, rather than relying on whatever a larger bundle happens to include.
 - TinyTeX publishes dated releases at <https://github.com/rstudio/tinytex-releases/releases>.
 
 ## Candidates evaluated
