@@ -144,7 +144,9 @@ local function run_fixture(name)
       local ok, out = render(work, "pdf")
       log[#log + 1] = out
       if not ok or not read(path.join({ work, "doc.pdf" })) then
-        fail(name, "PDF render failed:\n" .. out); ok_all = false
+        local hint = out:find("missing packages", 1, true)
+          and "\n(hint: a LaTeX package is missing; add it to tex-packages.txt and run pixi run tex-deps)" or ""
+        fail(name, "PDF render failed:\n" .. out .. hint); ok_all = false
       end
     end
 
