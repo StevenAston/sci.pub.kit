@@ -8,7 +8,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 
 ### T1 — Scaffold the repository
 - **Depends:** —
-- **Status:** blocked (needs Steve) — scaffold committed on `cp1-foundation`; Quarto 1.11.9 (Pandoc 3.10) confirmed on conda-forge for `win-64` and `linux-64`, locked, and installed and run on Linux. Still needed for done: Steve runs `pixi install` and `pixi run quarto-version` on Windows, creates the GitHub remote and pushes so CI runs on both operating systems.
+- **Status:** done — scaffold with pixi + Quarto 1.11.9 (Pandoc 3.10) from conda-forge; `pixi run quarto-version` verified on Windows (Steve) and Linux; CI green on both at `0c90615`. Landed directly on `main` (branch renamed during first push; Steve chose to keep it).
 - **Spec:** §4.1, §11
 - **Do:** `git init`; `pixi.toml` (platforms `win-64`, `linux-64`; `quarto` from conda-forge if available, otherwise record the gap and stop for T2), committed `pixi.lock`; the §4.1 folders with only what this task needs; `.gitignore` (render outputs, `_freeze/`, TinyTeX cache); `.gitattributes` normalising line endings for golden files; `LICENSE` (MIT); `README.md` stub; `CHANGELOG.md`; `docs/adr/0000-template.md` copied in form from e2.geothermal.seal; GitHub Actions CI on Windows and Ubuntu using `prefix-dev/setup-pixi` that runs `quarto --version`. Steve creates the GitHub remote; the agent does not.
 - **Done when:** `pixi install` and `pixi run quarto --version` succeed locally on Windows and in CI on both operating systems, and the Commands section of `AGENTS.md` matches reality.
