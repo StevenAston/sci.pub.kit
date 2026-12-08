@@ -1,0 +1,91 @@
+# TASKS — sci.pub.kit
+
+Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<reason>)`. Agents set `doing`, then `done` once tests and lint pass. Tasks marked **CHECKPOINT** go to `review` and wait for Steve, who alone sets them `done`. There are three checkpoints: foundation (T2, T3); authoring features and example (T9); Zenodo release (T10). Rules are in `AGENTS.md`; scope and design are in `SPEC.md`.
+
+---
+
+## Checkpoint 1 — foundation
+
+### T1 — Scaffold the repository
+- **Depends:** —
+- **Status:** todo
+- **Spec:** §4.1, §11
+- **Do:** `git init`; `pixi.toml` (platforms `win-64`, `linux-64`; `quarto` from conda-forge if available, otherwise record the gap and stop for T2), committed `pixi.lock`; the §4.1 folders with only what this task needs; `.gitignore` (render outputs, `_freeze/`, TinyTeX cache); `.gitattributes` normalising line endings for golden files; `LICENSE` (MIT); `README.md` stub; `CHANGELOG.md`; `docs/adr/0000-template.md` copied in form from e2.geothermal.seal; GitHub Actions CI on Windows and Ubuntu using `prefix-dev/setup-pixi` that runs `quarto --version`. Steve creates the GitHub remote; the agent does not.
+- **Done when:** `pixi install` and `pixi run quarto --version` succeed locally on Windows and in CI on both operating systems, and the Commands section of `AGENTS.md` matches reality.
+
+### T2 — Toolchain and test harness (ADR 0001, ADR 0002) — CHECKPOINT 1
+- **Depends:** T1
+- **Status:** todo
+- **Spec:** §2, §11, §14
+- **Do:** ADR 0001 — Quarto version pin; TinyTeX install method and version pin for CI; the list of LaTeX packages to preinstall (mhchem, siunitx, newunicodechar, hyperref and their dependencies); whether Quarto on conda-forge is adequate on both platforms or another install route is needed. ADR 0002 — how tests run without putting Python in the extension: candidates are a Lua runner, Quarto's own render plus a shell/PowerShell comparison script, or a dev-only pytest environment outside `_extensions/`. Compare on Windows support, golden-file diffing and how clearly failures read. Implement the chosen harness with one passing smoke test that renders an empty document.
+- **Done when:** Steve approves ADRs 0001 and 0002; CI on both operating systems installs the pinned TinyTeX with the preinstalled package list, renders the smoke document to PDF with pdfLaTeX without any network package fetch, and the harness reports a deliberately broken golden file as a failure.
+
+### T3 — Extension skeleton and plain formats — CHECKPOINT 1
+- **Depends:** T2
+- **Status:** todo
+- **Spec:** §4, §7.1, §7.2
+- **Do:** `_extensions/scipub/_extension.yml` declaring `scipub-pdf` and `scipub-html`; `latex/preamble.tex` (mhchem v4, siunitx with the §5 number formatting, `newunicodechar` table, hyperref); `html/mathjax.html` loading mhchem; numeric CSL as default with an author–date CSL alongside; `example/` with a minimal `paper.qmd`, `_quarto.yml`, a three-entry CSL-JSON bibliography of real references, one figure (PDF and SVG), one table and one display equation containing `\ce{}`.
+- **Done when:** `quarto render example/` produces a PDF via pdfLaTeX and an HTML page on both CI platforms; the equation's `\ce{}` renders in both (checked in the `.tex` and by the presence of MathJax mhchem output in a headless check, or by Steve's visual check recorded in the PR if the harness cannot do it); switching to author–date is a one-line change in `_quarto.yml` and is shown working in a fixture; golden `.tex` and HTML committed.
+
+## Checkpoint 2 — authoring features and example
+
+### T4 — `ce` and `pu` shortcodes
+- **Depends:** T3
+- **Status:** todo
+- **Spec:** §5
+- **Do:** shortcodes emitting `\ce{}`/`\pu{}` for LaTeX and MathJax-ready maths for HTML; inline and in headings; argument quoting and escaping rules documented in README.
+- **Done when:** fixtures cover a formula (CaCO3), an ion (SO4^2-), a reaction with an equilibrium arrow and a `pu` quantity; golden output matches in both formats; a malformed call produces a `scipub:` error naming the shortcode.
+
+### T5 — `qty` and `num` shortcodes with Imperial conversion
+- **Depends:** T3
+- **Status:** todo
+- **Spec:** §5
+- **Do:** `qty` and `num` emitting siunitx for LaTeX and formatted text (comma thousands separator, narrow no-break space before the unit) for HTML; `imp=` conversion from an explicit unit-pair table (length, mass, pressure, temperature, volume) with significant-figure handling; unit strings mapped to siunitx macros.
+- **Done when:** fixtures cover each unit family, a temperature conversion (offset, not just scale), a value with `imp=` and one without, and percent and °C spacing; an unknown unit pair is an error naming the pair; HTML and LaTeX golden output match.
+
+### T6 — Values file, schema and `val` shortcode
+- **Depends:** T5
+- **Status:** todo
+- **Spec:** §6
+- **Do:** `schema/values.schema.json`; Lua validation of `_values.yml` against the §6 fields; `val` shortcode reusing `qty`/`num` formatting (including `digits`/`sig`, `sign: always`, `imp`); stale-file check by `pandoc.utils.sha1` on the binary file content; record of which keys the document used, for T8 and the unused-values warning.
+- **Done when:** fixtures show: a missing key fails the render; an entry missing `source.kind` fails with a message naming the key; a `file` source whose content changed fails as stale; the same file checked out with CRLF line endings is **not** reported stale; an unused entry produces a warning; each source kind renders correctly.
+
+### T7 — Checks and warning summary
+- **Depends:** T4, T5, T6
+- **Status:** todo
+- **Spec:** §8
+- **Do:** filters for the bare-number-with-unit warning (with `[…]{.literal}` suppression), hand-written citation warning, Unicode-in-body error for PDF, unknown citation key error; a single summary block of all `scipub:` warnings at the end of the render log.
+- **Done when:** every row of SPEC §8 has a fixture that triggers it at the stated level and one that shows it suppressed or absent; a clean fixture produces no warnings.
+
+### T8 — Provenance appendix
+- **Depends:** T6
+- **Status:** todo
+- **Spec:** §9
+- **Do:** generated appendix listing each used value (key, displayed value, source kind, reference, section where used) and each figure (files plus `provenance:` attribute or a project-supplied manifest path); placement controlled by a `{{< provenance >}}` shortcode or a front-matter switch.
+- **Done when:** the example's appendix lists exactly the values and figures the text uses, in both formats; a figure with a manifest entry shows its run keys; golden output matches.
+
+### T9 — Complete example paper and README — CHECKPOINT 2
+- **Depends:** T7, T8
+- **Status:** todo
+- **Spec:** §14
+- **Do:** extend `example/` so it uses every shortcode, at least one `val` of each source kind, a citation in both bracketed and narrative form, a figure, a table and an equation with `\ce{}`; README covering installation into a project with `quarto add`, the values-file format, and the checks, in under one page plus reference sections.
+- **Done when:** SPEC §14 done conditions 1, 2, 4, 5 and 6 hold on both CI platforms; Steve has read the rendered example PDF and HTML.
+
+## Checkpoint 3 — Zenodo release
+
+### T10 — Zenodo deposit workflow (Sandbox, draft only) — CHECKPOINT 3
+- **Depends:** T9
+- **Status:** todo
+- **Spec:** §10
+- **Do:** reusable GitHub Actions workflow triggered by a `paper-v*` tag: render PDF and HTML with the pinned TinyTeX, build the source archive (`paper.qmd`, `_values.yml`, figures, bibliography), create a new **draft** version of the paper record on **sandbox.zenodo.org** with metadata from `paper/zenodo.yml` (title, ORCID authors, CC-BY-4.0, version, `isSupplementedBy` link to the code record). Use an existing maintained action or `curl`; record the choice in ADR 0003. Steve creates the Sandbox token secret.
+- **Done when:** tagging the example produces a Sandbox draft with the PDF as the first file, the HTML and source archive attached, and correct metadata; the workflow never calls publish; no token appears in logs; ADR 0003 approved.
+
+---
+
+## Proposed (not scheduled)
+
+- arXiv source bundle with clean-room pdfLaTeX test (SPEC §7.3) — v0.2.
+- Adoption in e2.geothermal.seal: ADR in that repo, then migrating the Stage 0 preprint (SPEC §12). Done under e2's own rules, not from here.
+- Switch from Sandbox to production Zenodo, after Steve has reviewed a Sandbox draft.
+- Write the concept DOI back into front matter automatically after first publication.
+- Journal LaTeX classes (Elsevier, AGU) as additional formats.
