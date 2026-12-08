@@ -11,9 +11,11 @@ Kept accurate by every task.
 
 - Install: `pixi install` (Quarto 1.11.x from conda-forge, `win-64` and `linux-64`)
 - Quarto version check: `pixi run quarto-version`
+- TinyTeX (once per machine): `pixi run quarto install tinytex`. CI pins the release in `TINYTEX_VERSION` (ADR 0001).
+- Extra LaTeX packages: list them in `tex-packages.txt`, one per line, no comments; CI preinstalls them and tests run with `latex-auto-install: false`.
 - Render the example: _(T3)_
-- Test: _(T2 decides the harness)_
-- Lint: _(T2)_
+- Test: `pixi run test` (golden-file runner, ADR 0002); `pixi run test-update` rewrites golden files: review every golden change in the pull request.
+- Lint: `pixi run lint` (Lua syntax check only).
 
 ## Workflow
 

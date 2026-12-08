@@ -1,0 +1,5 @@
+# Toolchain smoke test (T2). The HTML golden shows bare \ce{} and \qty{}
+# dropped from HTML ("Calcite is ;"): raw LaTeX has no HTML form.
+# T4/T5 shortcodes fix that and will update this golden.
+formats: [latex, html]
+pdf: true

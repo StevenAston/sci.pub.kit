@@ -1,6 +1,6 @@
 # ADR 0002 — Test harness
 
-- **Status:** Proposed
+- **Status:** Accepted (Steve, 2026-12-08)
 - **Date:** 2026-12-08
 - **Task:** T2
 - **Owner:** Steven Aston
@@ -28,7 +28,7 @@ Findings from trials on Linux (2026-12-08):
 
 `busted` (the usual Lua test framework) was considered and dropped: it needs LuaRocks, which is not part of Quarto and adds the runtime problem back.
 
-## Decision (proposed)
+## Decision
 
 **A.** A single `tests/run.lua`, run as `pixi run test` (`quarto run tests/run.lua`):
 

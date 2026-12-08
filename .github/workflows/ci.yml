@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+env:
+  # ADR 0001: pinned TinyTeX release for CI. Bumping it is a deliberate task.
+  TINYTEX_VERSION: "2026.12.04"
+
 jobs:
   ci:
     runs-on: ${{ matrix.os }}
@@ -23,3 +27,29 @@ jobs:
 
       - name: Quarto version
         run: pixi run quarto-version
+
+      - name: Install pinned TinyTeX (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL https://yihui.org/tinytex/install-bin-unix.sh | sh
+          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
+
+      - name: Install pinned TinyTeX (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://tinytex.yihui.org/install-bin-windows.ps1 -OutFile install-tinytex.ps1
+          ./install-tinytex.ps1
+          "$env:APPDATA\TinyTeX\bin\windows" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Preinstall LaTeX packages (tex-packages.txt)
+        shell: bash
+        run: |
+          tlmgr --version | tail -1
+          tlmgr install $(cat tex-packages.txt | tr -d '\r')
+
+      - name: Lint
+        run: pixi run lint
+
+      - name: Test
+        run: pixi run test

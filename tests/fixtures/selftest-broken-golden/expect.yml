@@ -1,0 +1,4 @@
+# Self-test: the golden file for this fixture is deliberately wrong.
+# The runner passes only if it detects the mismatch.
+formats: [latex]
+golden_should_differ: true

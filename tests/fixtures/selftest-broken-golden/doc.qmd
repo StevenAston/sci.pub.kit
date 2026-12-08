@@ -1,0 +1,14 @@
+---
+title: "Smoke test"
+format:
+  pdf:
+    pdf-engine: pdflatex
+    include-in-header:
+      text: |
+        \usepackage[version=4]{mhchem}
+        \usepackage{siunitx}
+        \usepackage{newunicodechar}
+        \newunicodechar{₂}{\textsubscript{2}}
+---
+
+Calcite is \ce{CaCO3}; the reference pressure is \qty{25}{\mega\pascal}; Unicode CO₂ passes through the preamble table.
