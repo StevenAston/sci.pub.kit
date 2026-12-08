@@ -7,6 +7,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ## Checkpoint 1 — foundation
 
 ### T1 — Scaffold the repository
+
 - **Depends:** —
 - **Status:** done — scaffold with pixi + Quarto 1.11.9 (Pandoc 3.10) from conda-forge; `pixi run quarto-version` verified on Windows (Steve) and Linux; CI green on both at `0c90615`. Landed directly on `main` (branch renamed during first push; Steve chose to keep it).
 - **Spec:** §4.1, §11
@@ -14,13 +15,15 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** `pixi install` and `pixi run quarto --version` succeed locally on Windows and in CI on both operating systems, and the Commands section of `AGENTS.md` matches reality.
 
 ### T2 — Toolchain and test harness (ADR 0001, ADR 0002) — CHECKPOINT 1
+
 - **Depends:** T1
-- **Status:** review — ADRs 0001 (B) and 0002 (A) accepted; Lua golden-file runner, lint, `tex-deps`, smoke and broken-golden self-test fixtures, `tex-packages.txt` (koma-script, caption, mhchem, siunitx, newunicodechar) and pinned TinyTeX-1 CI. CI green on Windows and Ubuntu at `2ff31a9` (run #6); `pixi run test` passes locally on Windows after `pixi run tex-deps`.
+- **Status:** done (approved by Steve, 2026-12-08) — ADRs 0001 (B) and 0002 (A) accepted; Lua golden-file runner, lint, `tex-deps`, smoke and broken-golden self-test fixtures, `tex-packages.txt` (koma-script, caption, mhchem, siunitx, newunicodechar) and pinned TinyTeX-1 CI. CI green on Windows and Ubuntu at `2ff31a9` (run #6); `pixi run test` passes locally on Windows after `pixi run tex-deps`.
 - **Spec:** §2, §11, §14
 - **Do:** ADR 0001 — Quarto version pin; TinyTeX install method and version pin for CI; the list of LaTeX packages to preinstall (mhchem, siunitx, newunicodechar, hyperref and their dependencies); whether Quarto on conda-forge is adequate on both platforms or another install route is needed. ADR 0002 — how tests run without putting Python in the extension: candidates are a Lua runner, Quarto's own render plus a shell/PowerShell comparison script, or a dev-only pytest environment outside `_extensions/`. Compare on Windows support, golden-file diffing and how clearly failures read. Implement the chosen harness with one passing smoke test that renders an empty document.
 - **Done when:** Steve approves ADRs 0001 and 0002; CI on both operating systems installs the pinned TinyTeX with the preinstalled package list, renders the smoke document to PDF with pdfLaTeX without any network package fetch, and the harness reports a deliberately broken golden file as a failure.
 
 ### T3 — Extension skeleton and plain formats — CHECKPOINT 1
+
 - **Depends:** T2
 - **Status:** todo
 - **Spec:** §4, §7.1, §7.2
@@ -30,6 +33,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ## Checkpoint 2 — authoring features and example
 
 ### T4 — `ce` and `pu` shortcodes
+
 - **Depends:** T3
 - **Status:** todo
 - **Spec:** §5
@@ -37,6 +41,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** fixtures cover a formula (CaCO3), an ion (SO4^2-), a reaction with an equilibrium arrow and a `pu` quantity; golden output matches in both formats; a malformed call produces a `scipub:` error naming the shortcode.
 
 ### T5 — `qty` and `num` shortcodes with Imperial conversion
+
 - **Depends:** T3
 - **Status:** todo
 - **Spec:** §5
@@ -44,6 +49,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** fixtures cover each unit family, a temperature conversion (offset, not just scale), a value with `imp=` and one without, and percent and °C spacing; an unknown unit pair is an error naming the pair; HTML and LaTeX golden output match.
 
 ### T6 — Values file, schema and `val` shortcode
+
 - **Depends:** T5
 - **Status:** todo
 - **Spec:** §6
@@ -51,6 +57,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** fixtures show: a missing key fails the render; an entry missing `source.kind` fails with a message naming the key; a `file` source whose content changed fails as stale; the same file checked out with CRLF line endings is **not** reported stale; an unused entry produces a warning; each source kind renders correctly.
 
 ### T7 — Checks and warning summary
+
 - **Depends:** T4, T5, T6
 - **Status:** todo
 - **Spec:** §8
@@ -58,6 +65,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** every row of SPEC §8 has a fixture that triggers it at the stated level and one that shows it suppressed or absent; a clean fixture produces no warnings.
 
 ### T8 — Provenance appendix
+
 - **Depends:** T6
 - **Status:** todo
 - **Spec:** §9
@@ -65,6 +73,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** the example's appendix lists exactly the values and figures the text uses, in both formats; a figure with a manifest entry shows its run keys; golden output matches.
 
 ### T9 — Complete example paper and README — CHECKPOINT 2
+
 - **Depends:** T7, T8
 - **Status:** todo
 - **Spec:** §14
@@ -74,6 +83,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ## Checkpoint 3 — Zenodo release
 
 ### T10 — Zenodo deposit workflow (Sandbox, draft only) — CHECKPOINT 3
+
 - **Depends:** T9
 - **Status:** todo
 - **Spec:** §10

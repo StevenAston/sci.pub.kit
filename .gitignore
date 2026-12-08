@@ -21,3 +21,6 @@ Thumbs.db
 
 # Test runner scratch output
 tests/_work/
+
+# Session handoff files (local only)
+.handoff/
