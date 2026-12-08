@@ -37,7 +37,13 @@ local function write(p, s)
   f:close()
 end
 
-local function norm(s) return (s:gsub("\r\n", "\n")) end
+-- Normalise line endings, and replace the content hash Quarto puts in asset
+-- file names (e.g. bootstrap-<32 hex>.min.css): it differs between Windows and
+-- Linux and between Quarto releases, and is boilerplate, not the document.
+local HASH32 = "%-" .. string.rep("%x", 32) .. "%."
+local function norm(s)
+  return (s:gsub("\r\n", "\n"):gsub(HASH32, "-<hash>."))
+end
 
 local function run(cmd)
   local h = assert(io.popen(cmd .. " 2>&1"))
@@ -91,7 +97,7 @@ local function diff(golden, actual)
   return out
 end
 
-local failures, passed = {}, 0
+local failures, passed, failed = {}, 0, 0
 
 local function fail(name, msg)
   failures[#failures + 1] = name .. ": " .. msg
@@ -161,11 +167,11 @@ for _, name in ipairs(names) do
     io.flush()
     local ok = run_fixture(name)
     print(ok and "ok" or "FAIL")
-    if ok then passed = passed + 1 end
+    if ok then passed = passed + 1 else failed = failed + 1 end
   end
 end
 
-print(string.format("\n%d passed, %d failed%s", passed, #failures,
+print(string.format("\n%d passed, %d failed%s", passed, failed,
   UPDATE and " (golden files updated)" or ""))
 for _, f in ipairs(failures) do print("\n--- " .. f) end
 if #failures > 0 then os.exit(1) end
