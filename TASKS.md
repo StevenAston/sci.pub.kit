@@ -15,7 +15,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 
 ### T2 — Toolchain and test harness (ADR 0001, ADR 0002) — CHECKPOINT 1
 - **Depends:** T1
-- **Status:** todo
+- **Status:** blocked (ADRs 0001 and 0002 proposed; waiting for Steve's decision before implementing)
 - **Spec:** §2, §11, §14
 - **Do:** ADR 0001 — Quarto version pin; TinyTeX install method and version pin for CI; the list of LaTeX packages to preinstall (mhchem, siunitx, newunicodechar, hyperref and their dependencies); whether Quarto on conda-forge is adequate on both platforms or another install route is needed. ADR 0002 — how tests run without putting Python in the extension: candidates are a Lua runner, Quarto's own render plus a shell/PowerShell comparison script, or a dev-only pytest environment outside `_extensions/`. Compare on Windows support, golden-file diffing and how clearly failures read. Implement the chosen harness with one passing smoke test that renders an empty document.
 - **Done when:** Steve approves ADRs 0001 and 0002; CI on both operating systems installs the pinned TinyTeX with the preinstalled package list, renders the smoke document to PDF with pdfLaTeX without any network package fetch, and the harness reports a deliberately broken golden file as a failure.
