@@ -7,9 +7,10 @@ A Quarto extension (`scipub`) that renders a project's Markdown paper to a pdfLa
 
 ## Commands
 
-Filled in by T1 and kept accurate by every later task.
+Kept accurate by every task.
 
-- Install: `pixi install`
+- Install: `pixi install` (Quarto 1.11.x from conda-forge, `win-64` and `linux-64`)
+- Quarto version check: `pixi run quarto-version`
 - Render the example: _(T3)_
 - Test: _(T2 decides the harness)_
 - Lint: _(T2)_

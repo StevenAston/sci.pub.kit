@@ -1,0 +1,13 @@
+[workspace]
+name = "sci-pub-kit"
+version = "0.1.0"
+description = "Quarto extension for SI/chemistry-aware scientific papers: pdfLaTeX PDF, HTML, provenance, Zenodo deposit"
+authors = ["Steven Aston"]
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64"]
+
+[dependencies]
+quarto = "1.11.*"
+
+[tasks]
+quarto-version = "quarto --version"
