@@ -5,7 +5,13 @@
 -- files it needs) and expect.yml:
 --
 --   formats: [latex, html]     # outputs compared with tests/golden/<name>.<ext>
---   pdf: true                  # also render a PDF and check it was produced
+--                              # latex -> .tex; html or *-html -> .html;
+--                              # *-pdf (e.g. scipub-pdf) -> kept .tex, and the PDF
+--                              # must be produced
+--   pdf: true                  # also render plain `pdf` and check it was produced
+--   dir: ../../../example      # optional: take the document from this folder
+--                              # (relative to the fixture) instead of the fixture
+--   doc: paper.qmd             # optional: document file name (default doc.qmd)
 --   fail: false                # true: the render must fail
 --   messages: ["scipub: ..."]  # substrings that must appear in render output
 --   absent: ["scipub: ..."]    # substrings that must not appear
@@ -19,7 +25,16 @@ local UPDATE = os.getenv("SCIPUB_UPDATE") == "1"
 local ROOT = system.get_working_directory()
 local FIXTURES = path.join({ ROOT, "tests", "fixtures" })
 local GOLDEN = path.join({ ROOT, "tests", "golden" })
-local EXT = { latex = "tex", html = "html" }
+local EXTENSIONS = path.join({ ROOT, "_extensions" })
+
+-- What a format produces: the file compared with its golden copy, and whether a
+-- PDF must also exist.
+local function outputs(fmt)
+  if fmt == "latex" then return "tex", false end
+  if fmt == "html" or fmt:match("%-html$") then return "html", false end
+  if fmt:match("%-pdf$") then return "tex", true end
+  error("tests/run.lua: unknown format in expect.yml: " .. fmt)
+end
 
 local function q(s) return '"' .. s .. '"' end
 
@@ -56,11 +71,16 @@ local function is_dir(p)
   return pcall(system.list_directory, p)
 end
 
+-- Render outputs and caches that may sit in a source folder are not copied.
+local SKIP = { ["_output"] = true, ["_freeze"] = true, [".quarto"] = true }
+
 local function copy_tree(src, dst)
   system.make_directory(dst, true)
   for _, name in ipairs(system.list_directory(src)) do
+    if SKIP[name] then goto continue end
     local s, d = path.join({ src, name }), path.join({ dst, name })
     if is_dir(s) then copy_tree(s, d) else write(d, read(s)) end
+    ::continue::
   end
 end
 
@@ -87,8 +107,8 @@ local function load_expect(dir)
   return e
 end
 
-local function render(work, fmt)
-  return run("quarto render " .. q(path.join({ work, "doc.qmd" }))
+local function render(work, doc, fmt)
+  return run("quarto render " .. q(path.join({ work, doc }))
     .. " --to " .. fmt .. " -M latex-auto-install:false")
 end
 
@@ -104,25 +124,34 @@ local function fail(name, msg)
 end
 
 local function run_fixture(name)
-  local src = path.join({ FIXTURES, name })
-  local e = load_expect(src)
+  local fixture = path.join({ FIXTURES, name })
+  local e = load_expect(fixture)
+  local src = e.dir and path.normalize(path.join({ fixture, e.dir })) or fixture
+  local doc = e.doc or "doc.qmd"
+  local stem = doc:gsub("%.qmd$", "")
   local ok_all = true
   system.with_temporary_directory("scipub-test", function(tmp)
     local work = path.join({ tmp, name })
     copy_tree(src, work)
+    -- The extension sits next to the document, as `quarto add` would put it.
+    if is_dir(EXTENSIONS) then copy_tree(EXTENSIONS, path.join({ work, "_extensions" })) end
     local log = {}
 
     for _, fmt in ipairs(e.formats) do
-      local ok, out = render(work, fmt)
+      local ext, needs_pdf = outputs(fmt)
+      local ok, out = render(work, doc, fmt)
       log[#log + 1] = out
       if e.fail then
         if ok then fail(name, fmt .. " render succeeded but should fail"); ok_all = false end
       elseif not ok then
         fail(name, fmt .. " render failed:\n" .. out); ok_all = false
       else
-        local actual_path = path.join({ work, "doc." .. EXT[fmt] })
+        if needs_pdf and not read(path.join({ work, stem .. ".pdf" })) then
+          fail(name, fmt .. " produced no PDF:\n" .. out); ok_all = false
+        end
+        local actual_path = path.join({ work, stem .. "." .. ext })
         local actual = norm(read(actual_path) or "")
-        local golden_path = path.join({ GOLDEN, name .. "." .. EXT[fmt] })
+        local golden_path = path.join({ GOLDEN, name .. "." .. ext })
         local golden = read(golden_path)
         if UPDATE and not e.golden_should_differ then
           write(golden_path, actual)
@@ -141,9 +170,9 @@ local function run_fixture(name)
     end
 
     if e.pdf and not e.fail then
-      local ok, out = render(work, "pdf")
+      local ok, out = render(work, doc, "pdf")
       log[#log + 1] = out
-      if not ok or not read(path.join({ work, "doc.pdf" })) then
+      if not ok or not read(path.join({ work, stem .. ".pdf" })) then
         local hint = out:find("missing packages", 1, true)
           and "\n(hint: a LaTeX package is missing; add it to tex-packages.txt and run pixi run tex-deps)" or ""
         fail(name, "PDF render failed:\n" .. out .. hint); ok_all = false

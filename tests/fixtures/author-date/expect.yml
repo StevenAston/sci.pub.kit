@@ -1,0 +1,2 @@
+# One line in the front matter switches numeric to author-date (SPEC §2).
+formats: [scipub-pdf, scipub-html]

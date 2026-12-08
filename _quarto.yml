@@ -1,0 +1,6 @@
+# Makes the repository a Quarto project so example/paper.qmd finds the
+# extension in _extensions/ at the root. Only the example is rendered.
+project:
+  render:
+    - example/paper.qmd
+  output-dir: example/_output

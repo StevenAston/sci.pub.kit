@@ -1,0 +1,72 @@
+---
+title: "Example paper for the scipub extension"
+author:
+  - name: Steven Aston
+    orcid: 0009-0001-0772-9932
+date: 2026-12-08
+abstract: |
+  A short document that exercises the scipub formats: a citation in
+  bracketed and narrative form, a figure supplied as PDF and SVG, a table,
+  and a display equation written with mhchem. Its numbers come from the
+  Arrhenius equation with an illustrative activation energy, not from
+  measurements.
+bibliography: references.json
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+## Introduction
+
+Geochemical models such as PHREEQC [@parkhurst2013] describe mineral
+reactions with equilibrium constants and rate laws. Rates of
+silicate dissolution and carbonate growth rise steeply with temperature:
+Gislason and Oelkers [-@gislason2003] measured basaltic-glass dissolution
+rates as a function of pH and temperature, and Saldi et al. [-@saldi2009]
+did the same for magnesite growth.
+
+## Temperature dependence
+
+Many rate laws use the Arrhenius form
+
+$$
+k(T) = A \exp\!\left(-\frac{E_a}{R T}\right),
+$$ {#eq-arrhenius}
+
+so the rate at temperature $T$ relative to a reference temperature
+$T_\mathrm{ref}$ is
+
+$$
+\frac{k(T)}{k(T_\mathrm{ref})} = \exp\!\left[-\frac{E_a}{R}\left(\frac{1}{T} - \frac{1}{T_\mathrm{ref}}\right)\right].
+$$ {#eq-relative}
+
+@fig-arrhenius plots @eq-relative for an illustrative
+$E_a = 50$ kJ mol⁻¹ with $T_\mathrm{ref} = 25$ °C, and @tbl-relative lists
+selected values.
+
+![Rate relative to 25 °C from @eq-relative for an illustrative activation energy of 50 kJ mol⁻¹.](figures/arrhenius){#fig-arrhenius}
+
+| Temperature (°C) | Rate relative to 25 °C |
+|-----------------:|-----------------------:|
+|              100 |                     58 |
+|              150 |                    387 |
+|              200 |                  1,737 |
+|              250 |                  5,853 |
+
+: Relative rates from @eq-relative with $E_a = 50$ kJ mol⁻¹. {#tbl-relative}
+
+## A reaction written with mhchem
+
+Magnesite precipitation from dissolved magnesium and carbonate is
+
+$$
+\ce{Mg^2+ + CO3^2- <=> MgCO3(s)}
+$$ {#eq-magnesite}
+
+The same `\ce{}` source renders in the PDF (mhchem package) and in the HTML
+page (MathJax mhchem extension).
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

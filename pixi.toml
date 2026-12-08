@@ -15,3 +15,4 @@ test = "quarto run tests/run.lua"
 test-update = { cmd = "quarto run tests/run.lua", env = { SCIPUB_UPDATE = "1" } }
 lint = "quarto run tests/lint.lua"
 tex-deps = "quarto run tests/tex_deps.lua"
+example = "quarto render example/paper.qmd"
