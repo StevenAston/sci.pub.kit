@@ -91,10 +91,10 @@ The project owns how `_values.yml` is produced. The kit only defines the format 
 
 | Shortcode | Purpose | LaTeX (pdfLaTeX) | HTML |
 | --- | --- | --- | --- |
-| `{{< ce "CaCO3" >}}` | Chemical formula or equation | `\ce{CaCO3}` (mhchem v4) | MathJax `\ce{}` |
-| `{{< pu "25 MPa" >}}` | mhchem physical unit | `\pu{25 MPa}` | MathJax `\pu{}` |
+| `{{< ce "CaCO3" >}}` | Chemical formula or equation | `\ce{CaCO3}` (mhchem v4) | Simple formulas use text with `<sub>`. Other mhchem expressions use the §7.2 maths renderer. |
+| `{{< pu "25 MPa" >}}` | mhchem physical unit | `\pu{25 MPa}` (kit macro using siunitx) | §7.2 maths renderer with `\pu{}` |
 | `{{< qty 25 MPa >}}` | Number with SI unit | `\qty{25}{\mega\pascal}` (siunitx) | `25 MPa` with a narrow no-break space |
-| `{{< qty 2.5 km imp=ft >}}` | SI with Imperial in parentheses | `\qty{2.5}{\kilo\metre} (\qty{8200}{ft})` | `2.5 km (8,200 ft)` |
+| `{{< qty 2.5 km imp=ft >}}` | SI with Imperial in parentheses | `\qty{2.5}{\kilo\metre} (\qty{8200}{\foot})` | `2.5 km (8,200 ft)` |
 | `{{< num 2032 >}}` | Bare number, house formatting | `\num{2032}` | `2,032` |
 | `{{< val stage0.bof.gain_uncal >}}` | Value from `_values.yml` | per the entry's unit, as `qty` / `num` | same |
 
@@ -119,10 +119,16 @@ One entry per value used in the text. A dotted path names the entry (`stage0.bof
 | `sign` | no | `always` to print `+` on positive values (e.g. volume gain) |
 | `imp` | no | Imperial unit for a parenthetical conversion |
 | `source.kind` | yes | `run`, `registry`, `file` or `assumption` |
-| `source.ref` | yes | Run key, registry path, or repo-relative file path with column/row locator |
+| `source.ref` | yes | Run key, registry path, or file path with column/row locator (`path#locator`, resolved as below) |
 | `source.hash` | for `file` | SHA-1 of the source file at generation time (change detection, not security; matches `pandoc.utils.sha1`) |
 | `note` | no | Free text for the provenance appendix |
 
+- **Keys** are flat: each top-level key is the full dotted name (`stage0.bof.gain_uncal:`), not a nested mapping.
+- **Location:** `_values.yml` beside the document, or the path in `scipub-values:` (metadata or `_quarto.yml`), relative to the document.
+- **`file` refs** are `path#locator`. The path is relative to the folder named by `scipub-values-root:` (relative to the document, so `..` for a repository root above `paper/`), or by default to the values file's folder. There is no search for `.git`, so a checkout, a test copy and a source archive resolve refs the same way. The locator after `#` is free text for readers and the appendix.
+- **Hash rule:** `source.hash` is the SHA-1 of the file's bytes with CRLF converted to LF (Python: `hashlib.sha1(data.replace(b"\r\n", b"\n"))`). With that rule a CRLF checkout is never reported stale. The raw-byte SHA-1 is also accepted, but only matches on a checkout with the same line endings as the one that was hashed.
+- **YAML subset:** the kit reads the file with its own reader (`lib/yaml.lua`), not Pandoc's Markdown metadata reader, so strings arrive verbatim. It accepts what YAML libraries write by default: block mappings; plain, single- and double-quoted scalars, including ones wrapped over several lines; `|` and `>` block scalars; comments; one optional `---`. Flow style (`{…}`, `[…]`), sequences, anchors, aliases, tags, quoted keys, a second document and duplicate keys are errors naming the line. `digits` and `sig` must be unquoted integers.
+- `val` cannot be used inside maths, code or attributes; the render fails rather than drop the number.
 - The schema is published as JSON Schema so any language can produce and check the file.
 - `assumption` mirrors e2's registry rule: unsourced values are allowed but labelled as such in the appendix.
 - The render fails if the text calls `val` for a key that is missing, or if a `file` source's current hash no longer matches (stale values). It warns about entries the text never uses.

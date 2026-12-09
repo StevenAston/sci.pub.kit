@@ -1,0 +1,8 @@
+---
+title: "Unused value"
+date: 2026-12-09
+format:
+  scipub-html: default
+---
+
+The gain is {{< val stage0.bof.gain >}}.

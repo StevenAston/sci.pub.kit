@@ -1,0 +1,10 @@
+---
+title: "Values root"
+date: 2026-12-09
+format:
+  scipub-html: default
+scipub-values: data/_values.yml
+scipub-values-root: .
+---
+
+The gain is {{< val stage0.bof.gain >}}.

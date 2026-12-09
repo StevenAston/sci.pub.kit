@@ -1,0 +1,3 @@
+formats: [scipub-html]
+fail: true
+messages: ["scipub: doc.qmd: val: cannot be used inside maths", "key stage0.bof.gain"]

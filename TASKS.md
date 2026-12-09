@@ -43,7 +43,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T3c — Offline maths in HTML (ADR 0003) — CHECKPOINT 2
 
 - **Depends:** T3
-- **Status:** review — ADR 0003 accepted. `filters/htmlmath.lua` (post-render, HTML) sends all formulas to `node/tex2svg.mjs` (MathJax 4.1.3 + mhchem font extension, pinned in `package-lock.json`) in one call and inlines the SVG plus one stylesheet; `scipub-html-math: cdn` opts out; missing Node/MathJax fails with a `scipub:` error. `nodejs` 26 added to pixi; `pixi run scipub-math-setup`; CI installs and caches it; test runner shares one install via `SCIPUB_NODE_DIR`; `output_absent:` check on the example. Verified on Linux: deterministic goldens, anchors and links intact, example page renders fully offline with no network requests. Waiting for Windows CI.
+- **Status:** done (approved by Steve via merge of PR #3, 2026-12-08; CI #14 and #15 green on Windows and Ubuntu) — ADR 0003 accepted. `filters/htmlmath.lua` (post-render, HTML) sends all formulas to `node/tex2svg.mjs` (MathJax 4.1.3 + mhchem font extension, pinned in `package-lock.json`) in one call and inlines the SVG plus one stylesheet; `scipub-html-math: cdn` opts out; missing Node/MathJax fails with a `scipub:` error. `nodejs` 26 added to pixi; `pixi run scipub-math-setup`; CI installs and caches it; test runner shares one install via `SCIPUB_NODE_DIR`; `output_absent:` check on the example. Verified on Linux: deterministic goldens, anchors and links intact, example page renders fully offline with no network requests.
 - **Spec:** §7.2
 - **Do:** ADR 0003 — render every formula in `scipub-html` to inline SVG at build time with MathJax 4 under Node, so the page needs no JavaScript or network for maths (Zenodo archive). Cover: Node from conda-forge via pixi, the MathJax package and version pin, where the script lives and how projects get it, how `\ce`/`\pu` (mhchem) and equation numbers/cross-references survive, and the change to AGENTS.md rule 1 (Node becomes allowed for this step). Implement after Steve approves the ADR.
 - **Done when:** Steve approves ADR 0003; the example HTML contains no MathJax script and no `\(`/`\[` source, renders every formula including `\ce{}` as SVG (checked in a headless browser with the network blocked), and goldens and CI pass on both platforms.
@@ -51,15 +51,15 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T4 — `ce` and `pu` shortcodes
 
 - **Depends:** T3
-- **Status:** todo
+- **Status:** done — `ce` and `pu` shortcodes in paragraphs and headings (plain HTML `<sub>` for simple formulas, offline SVG otherwise; mhchem `\ce` and siunitx-backed `\pu` in pdfLaTeX), quoting/escaping docs, and 4 fixtures; CI green on Windows and Ubuntu at `eff3d3f`.
 - **Spec:** §5
-- **Do:** shortcodes emitting `\ce{}`/`\pu{}` for LaTeX and MathJax-ready maths for HTML; inline and in headings; argument quoting and escaping rules documented in README.
-- **Done when:** fixtures cover a formula (CaCO3), an ion (SO4^2-), a reaction with an equilibrium arrow and a `pu` quantity; golden output matches in both formats; a malformed call produces a `scipub:` error naming the shortcode.
+- **Do:** shortcodes emitting `\ce{}`/`\pu{}` for LaTeX; inline and in headings; argument quoting and escaping rules documented in README. **HTML (Steve, 2026-12-08):** simple formulas (only element symbols, digits, parentheses and state symbols, e.g. CO2, CaCO3, Mg2SiO4, H2O(l)) become plain HTML with `<sub>` (text that flows, copies and stays small); anything with charges, arrows, `^`, bonds or other mhchem syntax becomes inline SVG via the ADR 0003 path (emit a Math element containing `\ce{...}` so `htmlmath.lua` converts it). `pu` always goes the SVG route.
+- **Done when:** fixtures cover a formula (CaCO3, plain-HTML route), an ion (SO4^2-, SVG route), a reaction with an equilibrium arrow and a `pu` quantity; golden output matches in both formats; a malformed call produces a `scipub:` error naming the shortcode.
 
 ### T5 — `qty` and `num` shortcodes with Imperial conversion
 
 - **Depends:** T3
-- **Status:** todo
+- **Status:** done — `qty` and `num` with siunitx macro mapping, unbreakable HTML formatting, Imperial conversions across five unit families, and 4 fixtures; CI green on Windows and Ubuntu at `8a4cccb`.
 - **Spec:** §5
 - **Do:** `qty` and `num` emitting siunitx for LaTeX and formatted text (comma thousands separator, narrow no-break space before the unit) for HTML; `imp=` conversion from an explicit unit-pair table (length, mass, pressure, temperature, volume) with significant-figure handling; unit strings mapped to siunitx macros.
 - **Done when:** fixtures cover each unit family, a temperature conversion (offset, not just scale), a value with `imp=` and one without, and percent and °C spacing; an unknown unit pair is an error naming the pair; HTML and LaTeX golden output match.
@@ -67,7 +67,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T6 — Values file, schema and `val` shortcode
 
 - **Depends:** T5
-- **Status:** todo
+- **Status:** done — `_values.yml` (flat dotted keys, YAML-subset reader, `schema/values.schema.json`), `val` formatting like `qty`/`num`, CRLF-tolerant SHA-1 stale check, `scipub-values`/`scipub-values-root`, unused-entry warning via a post-quarto filter; 7 fixtures and 48 reader unit checks; CI green on Windows and Ubuntu at `c4847ef`.
 - **Spec:** §6
 - **Do:** `schema/values.schema.json`; Lua validation of `_values.yml` against the §6 fields; `val` shortcode reusing `qty`/`num` formatting (including `digits`/`sig`, `sign: always`, `imp`); stale-file check by `pandoc.utils.sha1` on the binary file content; record of which keys the document used, for T8 and the unused-values warning.
 - **Done when:** fixtures show: a missing key fails the render; an entry missing `source.kind` fails with a message naming the key; a `file` source whose content changed fails as stale; the same file checked out with CRLF line endings is **not** reported stale; an unused entry produces a warning; each source kind renders correctly.
@@ -115,3 +115,5 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - Switch from Sandbox to production Zenodo, after Steve has reviewed a Sandbox draft.
 - Write the concept DOI back into front matter automatically after first publication.
 - Journal LaTeX classes (Elsevier, AGU) as additional formats.
+- Plain-text copies of headings and the title that contain `qty`, `num` or `val`: PDF bookmarks (`\texorpdfstring` gets an empty second argument), `pdftitle` and the HTML `<title>` lose the number (T5 behaviour, found in the T6 review). Emit a plain-text form alongside the raw output.
+- Unused-values warning ignores conditional content: a `val` used only inside `.content-visible when-format="html"` is reported as never used in the PDF render, because Quarto removes that content before the check runs (T6 review). A warning only, as SPEC §8 sets it.

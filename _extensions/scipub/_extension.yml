@@ -5,6 +5,12 @@ quarto-required: ">=1.11.0"
 contributes:
   formats:
     common:
+      shortcodes:
+        - shortcodes/ce.lua
+        - shortcodes/pu.lua
+        - shortcodes/qty.lua
+        - shortcodes/num.lua
+        - shortcodes/val.lua
       # Numeric citations by default (SPEC §2). Author-date alternative:
       #   csl: _extensions/scipub/csl/elsevier-harvard.csl
       csl: csl/elsevier-with-titles.csl
@@ -31,6 +37,8 @@ contributes:
         - latex/title.tex
         - latex/before-body.tex
       filters:
+        - path: filters/values.lua
+          at: post-quarto
         - path: filters/twocolumn.lua
           at: post-render
       default-image-extension: pdf
@@ -41,5 +49,7 @@ contributes:
       # 4 from the CDN instead (it loads mhchem on demand).
       html-math-method: mathjax
       filters:
+        - path: filters/values.lua
+          at: post-quarto
         - path: filters/htmlmath.lua
           at: post-render

@@ -5,6 +5,9 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 ## [Unreleased]
 
 ### Added
+- Values file and `val` shortcode (T6): `_values.yml` with flat dotted keys, checked in Lua against `schema/values.schema.json`; `val` formats like `qty`/`num`; the render fails on a missing key, an invalid entry or a stale `file` source (SHA-1, CRLF-tolerant) and warns about unused entries.
+- SI quantity (`qty`) and number (`num`) shortcodes with `siunitx` macro mapping, unbreakable HTML narrow no-break spacing, comma thousands separators, and Imperial parenthetical conversions across length, mass, pressure, temperature and volume (T5).
+- Chemistry and physical-unit shortcodes in paragraphs and headings (T4). Simple formulas use HTML subscripts. Ions, reactions and physical units use offline SVG. The PDF renders both shortcodes with pdfLaTeX.
 - Repository scaffold: pixi environment with Quarto from conda-forge, CI on Windows and Ubuntu, licence, ADR template (T1).
 - Toolchain (ADR 0001): Quarto 1.11 via pixi, pinned TinyTeX in CI, `tex-packages.txt` preinstall, `latex-auto-install: false` in tests (T2).
 - Test harness (ADR 0002): Lua golden-file runner (`pixi run test`, `pixi run test-update`), Lua syntax lint, smoke and self-test fixtures (T2).

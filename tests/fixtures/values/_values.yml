@@ -1,0 +1,48 @@
+stage0.bof.gain:
+  value: 12.3456
+  unit: "%"
+  digits: 1
+  sign: always
+  source:
+    kind: file
+    ref: "data/summary.csv#row=bof,col=gain"
+    hash: "d3311d28c1b97f000c8b1850afaee6cc33ec9558"
+  note: "Test fixture file with LF line endings."
+
+stage0.bof.pressure:
+  value: 25.04
+  unit: MPa
+  digits: 1
+  source:
+    kind: file
+    ref: "data/summary-crlf.csv#row=bof,col=pressure"
+    hash: "d3311d28c1b97f000c8b1850afaee6cc33ec9558"
+  note: "Test fixture file with CRLF line endings; hashed after converting CRLF to LF."
+
+stage0.bof.length:
+  value: 2.5
+  unit: km
+  digits: 2
+  imp: ft
+  source:
+    kind: run
+    ref: "test-fixture/run-001"
+  note: "Test fixture value, not a measurement."
+
+stage0.rock.porosity:
+  value: 0.123456
+  sig: 3
+  source:
+    kind: registry
+    ref: "test-fixture/registry/porosity"
+  note: "Test fixture value, not a measurement."
+
+stage0.reservoir.temperature:
+  value: 85
+  unit: "°C"
+  digits: 0
+  imp: "°F"
+  source:
+    kind: assumption
+    ref: "test-fixture/assumption/temperature"
+  note: "Test fixture value, not a measurement."

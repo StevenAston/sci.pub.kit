@@ -1,0 +1,9 @@
+stage0.bof.gain:
+  value: 12.3
+  unit: "%"
+  digits: 1
+  source:
+    kind: file
+    ref: "data/summary.csv#row=1"
+    hash: "71726c1a081bf450489e0c93e8ebbe8970fbc337"
+  note: "Test fixture file; the hash is of an earlier version of the file."

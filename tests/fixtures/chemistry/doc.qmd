@@ -1,0 +1,20 @@
+---
+title: "Chemistry shortcodes"
+date: 2026-12-08
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+# {{< ce CaCO3 >}} at {{< pu "25 MPa" >}} {#sec-pressure}
+
+Simple formulas include {{< ce "Mg2SiO4" >}}, {{< ce 'H2O(l)' >}},
+{{< ce "Al2(SO4)3(aq)" >}} and {{< ce "C12H22O11" >}}.
+
+The sulfate ion is {{< ce "SO4^2-" >}}. An equilibrium is
+{{< ce "CO2 + H2O <=> H2CO3" >}}. A double bond is {{< ce "O=O" >}}.
+The coefficient in {{< ce "2H2O" >}} counts molecules. An explicit bond
+can also be written {{< ce 'O\bond{=}O' >}}.
+
+Unit notation includes {{< pu "1.2e3 kJ*mol-1" >}}, {{< pu "mm2" >}},
+{{< pu "75.3 J // mol K" >}} and {{< pu "12 %" >}}.

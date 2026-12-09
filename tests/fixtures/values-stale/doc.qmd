@@ -1,0 +1,9 @@
+---
+title: "Stale file source"
+date: 2026-12-09
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+The gain is {{< val stage0.bof.gain >}}.

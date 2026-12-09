@@ -1,0 +1,14 @@
+---
+title: "Traced values"
+date: 2026-12-09
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+# Volume gain of {{< val stage0.bof.gain >}} {#sec-gain}
+
+The run gave a flow length of {{< val stage0.bof.length >}} at a pressure of
+{{< val stage0.bof.pressure >}}. The registry porosity is
+{{< val stage0.rock.porosity >}}, and the reservoir temperature is assumed to be
+{{< val stage0.reservoir.temperature >}}.

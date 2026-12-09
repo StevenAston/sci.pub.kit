@@ -1,0 +1,5 @@
+formats: [scipub-pdf, scipub-html]
+output_absent:
+  - "cdn.jsdelivr.net/npm/mathjax"
+  - "data-mjx-error"
+  - "quarto-shortcode"
