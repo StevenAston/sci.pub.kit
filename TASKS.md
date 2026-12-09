@@ -59,7 +59,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T5 — `qty` and `num` shortcodes with Imperial conversion
 
 - **Depends:** T3
-- **Status:** doing (Antigravity) — implemented qty and num with siunitx macro mapping, unbreakable HTML formatting, Imperial conversions across five unit families, and 4 fixtures. Awaiting Windows and Ubuntu CI.
+- **Status:** done — `qty` and `num` with siunitx macro mapping, unbreakable HTML formatting, Imperial conversions across five unit families, and 4 fixtures; CI green on Windows and Ubuntu at `8a4cccb`.
 - **Spec:** §5
 - **Do:** `qty` and `num` emitting siunitx for LaTeX and formatted text (comma thousands separator, narrow no-break space before the unit) for HTML; `imp=` conversion from an explicit unit-pair table (length, mass, pressure, temperature, volume) with significant-figure handling; unit strings mapped to siunitx macros.
 - **Done when:** fixtures cover each unit family, a temperature conversion (offset, not just scale), a value with `imp=` and one without, and percent and °C spacing; an unknown unit pair is an error naming the pair; HTML and LaTeX golden output match.
@@ -67,7 +67,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T6 — Values file, schema and `val` shortcode
 
 - **Depends:** T5
-- **Status:** todo
+- **Status:** doing (Claude Code / Opus 5.5)
 - **Spec:** §6
 - **Do:** `schema/values.schema.json`; Lua validation of `_values.yml` against the §6 fields; `val` shortcode reusing `qty`/`num` formatting (including `digits`/`sig`, `sign: always`, `imp`); stale-file check by `pandoc.utils.sha1` on the binary file content; record of which keys the document used, for T8 and the unused-values warning.
 - **Done when:** fixtures show: a missing key fails the render; an entry missing `source.kind` fails with a message naming the key; a `file` source whose content changed fails as stale; the same file checked out with CRLF line endings is **not** reported stale; an unused entry produces a warning; each source kind renders correctly.
