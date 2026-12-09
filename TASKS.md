@@ -43,7 +43,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T3c — Offline maths in HTML (ADR 0003) — CHECKPOINT 2
 
 - **Depends:** T3
-- **Status:** todo
+- **Status:** blocked (ADR 0003 proposed; prototype works offline with mhchem and equation tags; waiting for Steve's decision before implementing)
 - **Spec:** §7.2
 - **Do:** ADR 0003 — render every formula in `scipub-html` to inline SVG at build time with MathJax 4 under Node, so the page needs no JavaScript or network for maths (Zenodo archive). Cover: Node from conda-forge via pixi, the MathJax package and version pin, where the script lives and how projects get it, how `\ce`/`\pu` (mhchem) and equation numbers/cross-references survive, and the change to AGENTS.md rule 1 (Node becomes allowed for this step). Implement after Steve approves the ADR.
 - **Done when:** Steve approves ADR 0003; the example HTML contains no MathJax script and no `\(`/`\[` source, renders every formula including `\ce{}` as SVG (checked in a headless browser with the network blocked), and goldens and CI pass on both platforms.
