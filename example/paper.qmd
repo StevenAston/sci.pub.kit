@@ -3,7 +3,13 @@ title: "Example paper for the scipub extension"
 author:
   - name: Steven Aston
     orcid: 0009-0001-0772-9932
+    affiliations:
+      - name: Independent researcher
+        city: Welland
+        region: Ontario
+        country: Canada
 date: 2026-12-08
+keywords: [Quarto, mhchem, reaction kinetics, reproducible publishing]
 abstract: |
   A short document that exercises the scipub formats: a citation in
   bracketed and narrative form, a figure supplied as PDF and SVG, a table,

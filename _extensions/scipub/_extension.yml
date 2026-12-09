@@ -13,7 +13,26 @@ contributes:
     pdf:
       pdf-engine: pdflatex
       keep-tex: true
+      # House style (T3b): article class, two columns switched on in
+      # before-body.tex; `two-column: false` for one column.
+      documentclass: article
+      classoption: [10pt]
+      papersize: letter
+      geometry:
+        - top=19mm
+        - bottom=22mm
+        - left=19mm
+        - right=19mm
+        - columnsep=7mm
+        - headsep=5mm
+      date-format: long
       include-in-header: latex/preamble.tex
+      template-partials:
+        - latex/title.tex
+        - latex/before-body.tex
+      filters:
+        - path: filters/twocolumn.lua
+          at: post-render
       default-image-extension: pdf
     html:
       default-image-extension: svg

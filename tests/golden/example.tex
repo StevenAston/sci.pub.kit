@@ -6,9 +6,9 @@
 %
 \documentclass[
   letterpaper,
-  DIV=11,
-  numbers=noendperiod]{scrartcl}
+  10pt]{article}
 \usepackage{xcolor}
+\usepackage[top=19mm,bottom=22mm,left=19mm,right=19mm,columnsep=7mm,headsep=5mm]{geometry}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{5}
 \usepackage{iftex}
@@ -214,7 +214,55 @@
 \newunicodechar{Φ}{\ensuremath{\Phi}}
 \newunicodechar{Ψ}{\ensuremath{\Psi}}
 \newunicodechar{Ω}{\ensuremath{\Omega}}
-\KOMAoption{captions}{tableheading}
+
+% ---------------------------------------------------------------------------
+% House style (T3b): after the AASTeX 6.31 two-column look, built on the
+% article class. Two columns are switched on in before-body.tex.
+
+% Links: muted blue, no boxes.
+\usepackage{xcolor}
+\definecolor{scipublink}{RGB}{51,87,158}
+\AtBeginDocument{\hypersetup{linkcolor=scipublink,
+  citecolor=scipublink, urlcolor=scipublink, filecolor=scipublink}}
+
+% ORCID icon after author names.
+\usepackage{orcidlink}
+
+% Headings: "1. INTRODUCTION" centred; "2.1. Turbulence" centred italic.
+\usepackage{titlesec}
+\titleformat{\section}{\centering\normalfont\normalsize}{\thesection.}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.6ex minus 0.3ex}{1.1ex plus 0.3ex}
+\titleformat{\subsection}{\centering\normalfont\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.5ex minus 0.3ex}{0.9ex plus 0.3ex}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\itshape}{\thesubsubsection.}{0.5em}{}[.]
+
+% Captions: "Figure 1." in bold, small type; table captions above tables.
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, labelsep=period, justification=justified}
+\captionsetup[table]{position=top}
+
+% Running heads: status line top left on page 1; page number top right after.
+\usepackage{fancyhdr}
+\renewcommand{\headrulewidth}{0pt}
+\makeatletter
+\fancypagestyle{scipubfirst}{\fancyhf{}%
+  \fancyhead[L]{\footnotesize\scshape\scipub@status}}
+\makeatother
+\fancypagestyle{scipub}{\fancyhf{}\fancyhead[R]{\small\thepage}}
+\pagestyle{scipub}
+
+% Full-width material inside two columns (the .wide div): strip environment.
+\usepackage{cuted}
+
+% Reference list: small type, narrow number column, ragged right (justified
+% text in a narrow column leaves large gaps around long DOIs and URLs).
+\usepackage{etoolbox}
+\AtBeginEnvironment{CSLReferences}{\small}
+\AtBeginDocument{%
+  \ifdefined\csllabelwidth\setlength{\csllabelwidth}{2.2em}\fi
+  \ifdefined\CSLRightInline
+    \renewcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\raggedright\strut#1\strut}}%
+  \fi}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -266,6 +314,8 @@
 \hypersetup{
   pdftitle={Example paper for the scipub extension},
   pdfauthor={Steven Aston},
+  pdfkeywords={\xmpquote{Quarto}, \xmpquote{mhchem}, \xmpquote{reaction
+kinetics}, \xmpquote{reproducible publishing}},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -276,17 +326,42 @@
 
 \title{Example paper for the scipub extension}
 \author{Steven Aston}
-\date{2026-12-08}
+\date{December 8, 2026}
+\makeatletter
+\newcommand{\scipub@status}{Draft version December 8, 2026}
+\makeatother
 \begin{document}
-\maketitle
-\begin{abstract}
-A short document that exercises the scipub formats: a citation in
-bracketed and narrative form, a figure supplied as PDF and SVG, a table,
-and a display equation written with mhchem. Its numbers come from the
-Arrhenius equation with an illustrative activation energy, not from
-measurements.
-\end{abstract}
-
+\makeatletter
+\newcommand{\scipub@frontmatter}{%
+  \begin{center}
+    {\large\bfseries Example paper for the scipub extension\par}
+    \vspace{1.5ex}
+    {\small \textsc{\href{https://orcid.org/0009-0001-0772-9932}{Steven
+Aston}}\,\orcidlink{0009-0001-0772-9932}\textsuperscript{1}\par}
+    \vspace{1ex}
+    {\footnotesize\itshape \textsuperscript{1}Independent
+researcher, Welland, Ontario, Canada\par
+    }
+  \end{center}
+  \vspace{1ex}
+  \begin{center}\small ABSTRACT\end{center}
+  \vspace{-1ex}
+  \begin{list}{}{\setlength{\leftmargin}{0.08\textwidth}\setlength{\rightmargin}{0.08\textwidth}}
+    \item[]\small A short document that exercises the scipub formats: a
+citation in bracketed and narrative form, a figure supplied as PDF and
+SVG, a table, and a display equation written with mhchem. Its numbers
+come from the Arrhenius equation with an illustrative activation energy,
+not from measurements.
+  \end{list}
+  \begin{list}{}{\setlength{\leftmargin}{0.08\textwidth}\setlength{\rightmargin}{0.08\textwidth}}
+    \item[]\small\textit{Keywords:} Quarto --- mhchem --- reaction
+kinetics --- reproducible publishing
+  \end{list}
+  \vspace{2ex}%
+}
+\twocolumn[\scipub@frontmatter]
+\makeatother
+\thispagestyle{scipubfirst}
 
 \section{Introduction}\label{introduction}
 
@@ -331,24 +406,22 @@ kJ mol⁻¹.}
 
 \end{figure}%
 
-\begin{longtable}[]{@{}rr@{}}
+\begin{table}[tbp]
+\centering\small
 \caption{Relative rates from Equation~\ref{eq-relative} with
-\(E_a = 50\) kJ mol⁻¹.}\label{tbl-relative}\tabularnewline
+\(E_a = 50\) kJ mol⁻¹.}\label{tbl-relative}
+\begin{tabular}{@{}rr@{}}
 \toprule\noalign{}
 Temperature (°C) & Rate relative to 25 °C \\
 \midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-Temperature (°C) & Rate relative to 25 °C \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+
 100 & 58 \\
 150 & 387 \\
 200 & 1,737 \\
 250 & 5,853 \\
-\end{longtable}
+\bottomrule\noalign{}
+\end{tabular}
+\end{table}
 
 \section{A reaction written with
 mhchem}\label{a-reaction-written-with-mhchem}

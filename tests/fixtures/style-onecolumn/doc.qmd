@@ -1,0 +1,23 @@
+---
+title: "One-column mode"
+author:
+  - name: Steven Aston
+date: 2026-12-08
+two-column: false
+format:
+  scipub-pdf: default
+---
+
+## Section
+
+In one column, tables stay as `longtable` so they can break across pages.
+
+| A | B |
+|--:|--:|
+| 1 | 2 |
+
+: A table. {#tbl-one}
+
+::: {.wide}
+The `.wide` wrapper is simply removed in one-column mode.
+:::
