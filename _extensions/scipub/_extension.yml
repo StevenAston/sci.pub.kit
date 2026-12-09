@@ -36,6 +36,10 @@ contributes:
       default-image-extension: pdf
     html:
       default-image-extension: svg
-      # MathJax 4 (Quarto 1.11 default) loads mhchem on its own when it meets
-      # \ce or \pu; checked in a headless browser on 2026-12-08.
+      # Maths becomes inline SVG at build time (ADR 0003, filters/htmlmath.lua),
+      # so no MathJax script is loaded. `scipub-html-math: cdn` keeps MathJax
+      # 4 from the CDN instead (it loads mhchem on demand).
       html-math-method: mathjax
+      filters:
+        - path: filters/htmlmath.lua
+          at: post-render

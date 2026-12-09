@@ -1,6 +1,6 @@
 # ADR 0003 — Offline maths in HTML
 
-- **Status:** Proposed
+- **Status:** Accepted (Steve, 2026-12-08)
 - **Date:** 2026-12-08
 - **Task:** T3c
 - **Owner:** Steven Aston
@@ -27,7 +27,7 @@ Findings from a prototype on Linux (2026-12-08):
 | Same look as the PDF | Close (New Computer Modern) | Close | Depends on browser fonts | Close | Close |
 | Build needs | Node + 70 MB npm install per project | Nothing extra at build; large deposit | Nothing | Node + fonts | Nothing |
 
-## Decision (proposed)
+## Decision
 
 **A.**
 
@@ -44,4 +44,5 @@ Findings from a prototype on Linux (2026-12-08):
 - HTML pages work offline and in the Zenodo archive, with no JavaScript for maths. Each formula is fixed at build time: no zoom menu or copy-as-TeX, though the `aria-label` keeps the source.
 - Every project that builds HTML needs Node and a 70 MB one-off install. PDF-only projects need neither.
 - MathJax versions are pinned by the lock file; upgrading is a deliberate change with goldens re-checked.
-- **Unverified until implementation:** that the SVG output is byte-for-byte deterministic across runs and platforms (needed for golden tests); that Quarto's equation anchors and cross-reference links survive the replacement; that `pandoc.pipe` finds `node` on Windows through pixi.
+- **Verified on Linux (2026-12-08):** SVG output is identical between runs (goldens pass on a second run); equation anchors `eq-*` and the cross-reference links to them survive; the example page renders every formula in a headless browser with networking off and makes no network requests.
+- **Unverified until the first Windows CI run:** that `pandoc.pipe` finds `node` through pixi on Windows, and the `set "VAR=..." &&` prefix the test runner uses there.

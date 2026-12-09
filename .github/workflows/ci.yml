@@ -45,6 +45,15 @@ jobs:
       - name: Preinstall LaTeX packages (tex-packages.txt)
         run: pixi run tex-deps
 
+      - name: Cache MathJax packages (ADR 0003)
+        uses: actions/cache@v4
+        with:
+          path: _extensions/scipub/node/node_modules
+          key: mathjax-${{ runner.os }}-${{ hashFiles('_extensions/scipub/node/package-lock.json') }}
+
+      - name: Install MathJax for offline HTML maths
+        run: pixi run scipub-math-setup
+
       - name: Lint
         run: pixi run lint
 

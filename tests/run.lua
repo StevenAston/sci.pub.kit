@@ -12,6 +12,8 @@
 --   dir: ../../../example      # optional: take the document from this folder
 --                              # (relative to the fixture) instead of the fixture
 --   doc: paper.qmd             # optional: document file name (default doc.qmd)
+--   output_absent: ["..."]     # substrings that must not appear in any
+--                              # compared output file (e.g. a MathJax script)
 --   fail: false                # true: the render must fail
 --   messages: ["scipub: ..."]  # substrings that must appear in render output
 --   absent: ["scipub: ..."]    # substrings that must not appear
@@ -26,6 +28,8 @@ local ROOT = system.get_working_directory()
 local FIXTURES = path.join({ ROOT, "tests", "fixtures" })
 local GOLDEN = path.join({ ROOT, "tests", "golden" })
 local EXTENSIONS = path.join({ ROOT, "_extensions" })
+local NODE_DIR = path.join({ EXTENSIONS, "scipub", "node" })
+local WINDOWS = package.config:sub(1, 1) == "\\"
 
 -- What a format produces: the file compared with its golden copy, and whether a
 -- PDF must also exist.
@@ -72,7 +76,7 @@ local function is_dir(p)
 end
 
 -- Render outputs and caches that may sit in a source folder are not copied.
-local SKIP = { ["_output"] = true, ["_freeze"] = true, [".quarto"] = true }
+local SKIP = { ["_output"] = true, ["_freeze"] = true, [".quarto"] = true, ["node_modules"] = true }
 
 local function copy_tree(src, dst)
   system.make_directory(dst, true)
@@ -104,17 +108,34 @@ local function load_expect(dir)
   e.formats = e.formats or { "latex", "html" }
   e.messages = e.messages or {}
   e.absent = e.absent or {}
+  e.output_absent = e.output_absent or {}
   return e
 end
 
+-- Fixtures share the repository's MathJax install (ADR 0003) instead of
+-- copying 70 MB of node_modules into every temporary folder.
 local function render(work, doc, fmt)
-  return run("quarto render " .. q(path.join({ work, doc }))
+  local env = WINDOWS and ('set "SCIPUB_NODE_DIR=' .. NODE_DIR .. '" && ')
+    or ("SCIPUB_NODE_DIR=" .. q(NODE_DIR) .. " ")
+  return run(env .. "quarto render " .. q(path.join({ work, doc }))
     .. " --to " .. fmt .. " -M latex-auto-install:false")
 end
 
 local function diff(golden, actual)
   local _, out = run("git diff --no-index --no-color -- " .. q(golden) .. " " .. q(actual))
   return out
+end
+
+-- A one-line pointer to the usual fix, added to failure reports.
+local function hint(out)
+  if out:find("missing packages", 1, true) then
+    return "\n(hint: a LaTeX package is missing. Run pixi run tex-deps; if the package is"
+      .. " new to the kit, add it to tex-packages.txt first.)"
+  end
+  if out:find("scipub: MathJax for offline HTML maths is not installed", 1, true) then
+    return "\n(hint: run pixi run scipub-math-setup)"
+  end
+  return ""
 end
 
 local failures, passed, failed = {}, 0, 0
@@ -144,13 +165,18 @@ local function run_fixture(name)
       if e.fail then
         if ok then fail(name, fmt .. " render succeeded but should fail"); ok_all = false end
       elseif not ok then
-        fail(name, fmt .. " render failed:\n" .. out); ok_all = false
+        fail(name, fmt .. " render failed:\n" .. out .. hint(out)); ok_all = false
       else
         if needs_pdf and not read(path.join({ work, stem .. ".pdf" })) then
           fail(name, fmt .. " produced no PDF:\n" .. out); ok_all = false
         end
         local actual_path = path.join({ work, stem .. "." .. ext })
         local actual = norm(read(actual_path) or "")
+        for _, m in ipairs(e.output_absent) do
+          if actual:find(m, 1, true) then
+            fail(name, fmt .. " output contains forbidden text: " .. m); ok_all = false
+          end
+        end
         local golden_path = path.join({ GOLDEN, name .. "." .. ext })
         local golden = read(golden_path)
         if UPDATE and not e.golden_should_differ then
@@ -173,9 +199,7 @@ local function run_fixture(name)
       local ok, out = render(work, doc, "pdf")
       log[#log + 1] = out
       if not ok or not read(path.join({ work, stem .. ".pdf" })) then
-        local hint = out:find("missing packages", 1, true)
-          and "\n(hint: a LaTeX package is missing; add it to tex-packages.txt and run pixi run tex-deps)" or ""
-        fail(name, "PDF render failed:\n" .. out .. hint); ok_all = false
+        fail(name, "PDF render failed:\n" .. out .. hint(out)); ok_all = false
       end
     end
 
