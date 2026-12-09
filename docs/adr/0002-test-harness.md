@@ -40,7 +40,8 @@ Findings from trials on Linux (2026-12-08):
 
 ## Consequences
 
-- The whole repository needs nothing but pixi and Quarto. There is no Python anywhere.
+- Running the tests needs nothing but pixi and Quarto.
+- **Amended 2026-12-08 (Steve):** Python is allowed in the repository outside `_extensions/` for development and provenance scripts (for example `example/figures/make_arrhenius.py`). It must never be needed to render a paper or run the tests.
 - We maintain a small runner. If it outgrows ~300 lines or needs features a framework gives for free, revisit C.
 - **Unverified until implementation:** `io.popen` and exit-code handling under `quarto run` on Windows. CI on Windows is the test.
 - HTML display of `\ce{}` and maths is checked separately (headless browser or Steve's visual check in T3), not by golden files.

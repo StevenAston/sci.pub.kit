@@ -1,0 +1,40 @@
+---
+title: "Two-column options"
+author:
+  - name: Steven Aston
+    orcid: 0009-0001-0772-9932
+date: 2026-12-08
+status: "Preprint v0.1, not peer reviewed"
+abstract: Full-width figure, table and equation in two-column mode.
+keywords: [test]
+format:
+  scipub-pdf: default
+---
+
+## Full width
+
+![A full-width figure.](figures/arrhenius){#fig-wide fig-env="figure*"}
+
+::: {.wide}
+| Column A | Column B | Column C | Column D |
+|---------:|---------:|---------:|---------:|
+|        1 |        2 |        3 |        4 |
+
+: A full-width table. {#tbl-wide}
+:::
+
+::: {.wide}
+$$
+\ce{CaSiO3 + CO2 -> CaCO3 + SiO2} \qquad \ce{Mg2SiO4 + 2CO2 -> 2MgCO3 + SiO2}
+$$ {#eq-wide}
+:::
+
+A column-width table:
+
+| A | B |
+|--:|--:|
+| 1 | 2 |
+
+: A column table. {#tbl-col}
+
+See @fig-wide, @tbl-wide, @tbl-col and @eq-wide.

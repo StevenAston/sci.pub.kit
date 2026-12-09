@@ -6,9 +6,9 @@
 %
 \documentclass[
   letterpaper,
-  DIV=11,
-  numbers=noendperiod]{scrartcl}
+  10pt]{article}
 \usepackage{xcolor}
+\usepackage[top=19mm,bottom=22mm,left=19mm,right=19mm,columnsep=7mm,headsep=5mm]{geometry}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{5}
 \usepackage{iftex}
@@ -214,7 +214,55 @@
 \newunicodechar{Φ}{\ensuremath{\Phi}}
 \newunicodechar{Ψ}{\ensuremath{\Psi}}
 \newunicodechar{Ω}{\ensuremath{\Omega}}
-\KOMAoption{captions}{tableheading}
+
+% ---------------------------------------------------------------------------
+% House style (T3b): after the AASTeX 6.31 two-column look, built on the
+% article class. Two columns are switched on in before-body.tex.
+
+% Links: muted blue, no boxes.
+\usepackage{xcolor}
+\definecolor{scipublink}{RGB}{51,87,158}
+\AtBeginDocument{\hypersetup{linkcolor=scipublink,
+  citecolor=scipublink, urlcolor=scipublink, filecolor=scipublink}}
+
+% ORCID icon after author names.
+\usepackage{orcidlink}
+
+% Headings: "1. INTRODUCTION" centred; "2.1. Turbulence" centred italic.
+\usepackage{titlesec}
+\titleformat{\section}{\centering\normalfont\normalsize}{\thesection.}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.6ex minus 0.3ex}{1.1ex plus 0.3ex}
+\titleformat{\subsection}{\centering\normalfont\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.5ex minus 0.3ex}{0.9ex plus 0.3ex}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\itshape}{\thesubsubsection.}{0.5em}{}[.]
+
+% Captions: "Figure 1." in bold, small type; table captions above tables.
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, labelsep=period, justification=justified}
+\captionsetup[table]{position=top}
+
+% Running heads: status line top left on page 1; page number top right after.
+\usepackage{fancyhdr}
+\renewcommand{\headrulewidth}{0pt}
+\makeatletter
+\fancypagestyle{scipubfirst}{\fancyhf{}%
+  \fancyhead[L]{\footnotesize\scshape\scipub@status}}
+\makeatother
+\fancypagestyle{scipub}{\fancyhf{}\fancyhead[R]{\small\thepage}}
+\pagestyle{scipub}
+
+% Full-width material inside two columns (the .wide div): strip environment.
+\usepackage{cuted}
+
+% Reference list: small type, narrow number column, ragged right (justified
+% text in a narrow column leaves large gaps around long DOIs and URLs).
+\usepackage{etoolbox}
+\AtBeginEnvironment{CSLReferences}{\small}
+\AtBeginDocument{%
+  \ifdefined\csllabelwidth\setlength{\csllabelwidth}{2.2em}\fi
+  \ifdefined\CSLRightInline
+    \renewcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\raggedright\strut#1\strut}}%
+  \fi}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -276,9 +324,24 @@
 \title{Author-date citation switch}
 \author{}
 \date{}
+\makeatletter
+\newcommand{\scipub@status}{Draft version \today}
+\makeatother
 \begin{document}
-\maketitle
-
+\makeatletter
+\newcommand{\scipub@frontmatter}{%
+  \begin{center}
+    {\large\bfseries Author-date citation switch\par}
+    \vspace{1.5ex}
+    {\small \par}
+    \vspace{1ex}
+    {\footnotesize\itshape }
+  \end{center}
+  \vspace{2ex}%
+}
+\twocolumn[\scipub@frontmatter]
+\makeatother
+\thispagestyle{scipubfirst}
 
 Bracketed citation (\citeproc{ref-saldi2009}{Saldi et al., 2009}) and
 narrative citation Gislason and Oelkers

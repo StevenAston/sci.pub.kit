@@ -1,0 +1,3 @@
+# T3b: custom status line, full-width figure (fig-env figure*), full-width
+# table and equation (.wide), column table -> table float.
+formats: [scipub-pdf]

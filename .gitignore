@@ -28,3 +28,6 @@ tests/_work/
 # Example render output (pixi run example)
 example/_output/
 example/paper.tex
+
+/.quarto/
+**/*.quarto_ipynb

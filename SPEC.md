@@ -134,11 +134,11 @@ One entry per value used in the text. A dotted path names the entry (`stage0.bof
 - Engine `pdflatex`; `keep-tex: true` always.
 - Preamble: `mhchem` (version 4), `siunitx`, `newunicodechar` table for common scientific Unicode (°, ±, µ, ×, –, subscript and superscript digits, þ ð æ for occasional historical forms), `hyperref` loaded with options arXiv will not clash with.
 - Figures as PDF, referenced by relative path. SVG is never sent to LaTeX.
-- Article class with a plain, readable layout; the design is a later, separate task.
+- House style after the AASTeX 6.31 two-column look (T3b): two columns by default (one-column option), Computer Modern, US Letter, "Draft version ‹date›" running header, small-capital author names with ORCID icons, centred capitalised section headings, "Figure 1." captions, muted-blue links. Built on Quarto's template and our preamble, not on the AASTeX/REVTeX classes. Citations stay numeric.
 
 ### 7.2 HTML (`scipub-html`)
 
-- Single self-contained page with MathJax (mhchem loaded) and SVG figures.
+- Single page in Quarto's default HTML style (not restyled), with SVG figures. Maths is rendered to inline SVG at build time (T3c, ADR 0003) so the page works offline; until then MathJax 4 from a CDN, which loads mhchem on demand.
 - Front matter shows version, DOI (once minted), ORCID and licence lines.
 
 ### 7.3 arXiv bundle (v0.2)
