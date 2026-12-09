@@ -67,7 +67,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T6 — Values file, schema and `val` shortcode
 
 - **Depends:** T5
-- **Status:** doing (Claude Code / Opus 5.5)
+- **Status:** done — `_values.yml` (flat dotted keys, YAML-subset reader, `schema/values.schema.json`), `val` formatting like `qty`/`num`, CRLF-tolerant SHA-1 stale check, `scipub-values`/`scipub-values-root`, unused-entry warning via a post-quarto filter; 7 fixtures and 48 reader unit checks; CI green on Windows and Ubuntu at `c4847ef`.
 - **Spec:** §6
 - **Do:** `schema/values.schema.json`; Lua validation of `_values.yml` against the §6 fields; `val` shortcode reusing `qty`/`num` formatting (including `digits`/`sig`, `sign: always`, `imp`); stale-file check by `pandoc.utils.sha1` on the binary file content; record of which keys the document used, for T8 and the unused-values warning.
 - **Done when:** fixtures show: a missing key fails the render; an entry missing `source.kind` fails with a message naming the key; a `file` source whose content changed fails as stale; the same file checked out with CRLF line endings is **not** reported stale; an unused entry produces a warning; each source kind renders correctly.
