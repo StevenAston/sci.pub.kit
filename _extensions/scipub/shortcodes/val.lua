@@ -4,8 +4,14 @@ local values = require("../lib/values")
 -- {{< val stage0.bof.gain >}}: a value from the values file, formatted as
 -- `qty` (with a unit) or `num` (without). The Span marks the key for
 -- filters/values.lua, which records it and removes the Span.
-local function val(args, kwargs, meta)
+local function val(args, kwargs, meta, _, context)
   local key = args[1] and pandoc.utils.stringify(args[1]):match("^%s*(.-)%s*$")
+  -- In maths, code and attributes Quarto wants plain text, and the number
+  -- would vanish without an error.
+  if context == "text" then
+    units.error("val", "cannot be used inside maths, code or attributes (key " .. tostring(key)
+      .. "); put it in running text")
+  end
   if #args ~= 1 or not key or key == "" then
     units.error("val", "expects one argument: a key from the values file")
   end

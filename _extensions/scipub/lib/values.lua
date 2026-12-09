@@ -3,6 +3,7 @@
 -- Lua state, so each loads the file itself.
 
 local units = require("../lib/units")
+local yaml = require("../lib/yaml")
 
 local M = {}
 
@@ -13,34 +14,12 @@ local ENTRY_FIELDS = {
 local SOURCE_FIELDS = { kind = true, ref = true, hash = true }
 local KINDS = { run = true, registry = true, file = true, assumption = true }
 
--- Pandoc reads YAML strings as CommonMark, which turns `J*mol^-1*K^-1` or
--- `_x_` into emphasis and drops keys ending in `_`. Swap `*` and `_` for
--- private-use characters while parsing and swap them back afterwards.
-local SWAP = { ["*"] = "\u{E02A}", ["_"] = "\u{E05F}" }
-local function unswap(s)
-  return (s:gsub("\u{E02A}", "*"):gsub("\u{E05F}", "_"))
-end
-
 local function read_file(p)
   local f = io.open(p, "rb")
   if not f then return nil end
   local s = f:read("a")
   f:close()
   return s
-end
-
--- A string or number field. Anything CommonMark turned into markup (code,
--- links, raw HTML, lists) is refused rather than silently flattened.
-local function text(v)
-  local t = pandoc.utils.type(v)
-  if t == "Inlines" then
-    for _, el in ipairs(v) do
-      if el.t ~= "Str" and el.t ~= "Space" and el.t ~= "SoftBreak" then return nil end
-    end
-    return unswap(pandoc.utils.stringify(v))
-  end
-  if t == "string" or t == "number" then return unswap(tostring(v)) end
-  return nil
 end
 
 -- `source.ref` paths are repository-relative: the nearest folder above the
@@ -60,30 +39,41 @@ local function source_root(dir)
   end
 end
 
--- A file is current if source.hash matches the SHA-1 of its bytes, or of its
--- bytes with CRLF turned into LF, so a Windows checkout is not stale.
+-- A file is current if source.hash matches the SHA-1 of its bytes with CRLF
+-- turned into LF (the rule generators follow), or of its raw bytes.
 local function is_current(bytes, hash)
-  return pandoc.utils.sha1(bytes) == hash
-    or pandoc.utils.sha1((bytes:gsub("\r\n", "\n"))) == hash
+  return pandoc.utils.sha1((bytes:gsub("\r\n", "\n"))) == hash
+    or pandoc.utils.sha1(bytes) == hash
 end
 
-local function check_entry(vname, key, raw, root)
+-- Scalar fields of a mapping node, in file order. A null field is absent.
+local function fields(node, prefix, allowed, bad)
+  local out = {}
+  for _, k in ipairs(node.keys) do
+    local v = node.items[k]
+    if not allowed[k] then bad("unknown field " .. prefix .. k) end
+    if v.kind ~= "null" then out[k] = v end
+  end
+  return out
+end
+
+local function check_entry(vname, key, node, root)
   local label = "values: " .. vname .. ": " .. key
   local function bad(msg) units.error(label, msg) end
 
-  if pandoc.utils.type(raw) ~= "table" then
-    bad("must be a mapping with value, digits or sig, and source")
-  end
-  local f, src = {}, nil
-  for k, v in pairs(raw) do
-    k = unswap(k)
-    if not ENTRY_FIELDS[k] then bad("unknown field " .. k) end
-    if k == "source" then
-      src = v
-    else
-      f[k] = text(v)
-      if not f[k] or f[k] == "" then bad(k .. " must be a plain number or text") end
+  if node.kind ~= "map" then bad("must be a mapping with value, digits or sig, and source") end
+  local raw = fields(node, "", ENTRY_FIELDS, bad)
+  local f = {}
+  for _, k in ipairs(node.keys) do
+    local v = raw[k]
+    if v and k ~= "source" then
+      if v.kind ~= "scalar" then bad(k .. " must be a number or text, not a mapping") end
+      if v.text == "" and k ~= "note" then bad(k .. " must not be empty") end
+      if v.text ~= "" then f[k] = v.text end
     end
+  end
+  for _, k in ipairs({ "digits", "sig" }) do
+    if raw[k] and raw[k].quoted then bad(k .. " must be an unquoted integer") end
   end
 
   if not f.value then bad("value is required") end
@@ -91,29 +81,32 @@ local function check_entry(vname, key, raw, root)
   if not f.digits and not f.sig then bad("digits or sig is required") end
   if f.imp and not f.unit then bad("imp needs a unit") end
 
-  if pandoc.utils.type(src) ~= "table" then bad("source is required, with kind and ref") end
-  local s = {}
-  for k, v in pairs(src) do
-    k = unswap(k)
-    if not SOURCE_FIELDS[k] then bad("unknown field source." .. k) end
-    s[k] = text(v)
-    if not s[k] or s[k] == "" then bad("source." .. k .. " must be plain text") end
+  local src = raw.source
+  if not src then bad("source is required, with kind and ref") end
+  if src.kind ~= "map" then bad("source must be a mapping with kind and ref") end
+  local s, sf = {}, fields(src, "source.", SOURCE_FIELDS, bad)
+  for _, k in ipairs(src.keys) do
+    local v = sf[k]
+    if v then
+      if v.kind ~= "scalar" or v.text == "" then bad("source." .. k .. " must be non-empty text") end
+      s[k] = v.text
+    end
   end
   if not s.kind then bad("source.kind is required") end
   if not KINDS[s.kind] then bad("source.kind must be run, registry, file or assumption") end
   if not s.ref then bad("source.ref is required") end
+  if s.hash and not s.hash:match("^" .. string.rep("%x", 40) .. "$") then
+    bad("source.hash must be 40 hexadecimal digits (SHA-1)")
+  end
 
   if s.kind == "file" then
     if not s.hash then bad("source.hash is required for a file source") end
-    local hash = s.hash:lower()
-    if not hash:match("^" .. string.rep("%x", 40) .. "$") then
-      bad("source.hash must be 40 hexadecimal digits (SHA-1)")
-    end
     local rel = s.ref:match("^([^#]*)"):match("^%s*(.-)%s*$")
     if rel == "" then bad("source.ref needs a file path before any #locator") end
+    if pandoc.path.is_absolute(rel) then bad("source.ref must be a relative path, not " .. rel) end
     local bytes = read_file(pandoc.path.join({ root, rel }))
     if not bytes then bad("source file " .. rel .. " not found") end
-    if not is_current(bytes, hash) then
+    if not is_current(bytes, s.hash:lower()) then
       bad("stale source " .. rel .. " (its SHA-1 no longer matches source.hash; regenerate the values file)")
     end
   end
@@ -146,8 +139,9 @@ end
 
 local cache = {}
 
--- Returns { name = <file name>, entries = { [key] = entry } }, or nil when no
--- values file exists and none was asked for.
+-- Returns { name = <file name>, keys = { ...in file order },
+-- entries = { [key] = entry } }, or nil when no values file exists and none
+-- was asked for.
 function M.load(meta)
   local p, explicit = values_path(meta)
   if cache[p] ~= nil then return cache[p] or nil end
@@ -160,31 +154,19 @@ function M.load(meta)
   end
 
   local vname = pandoc.path.filename(p)
-  raw = raw:gsub("^\239\187\191", ""):gsub("^%-%-%-[ \t]*\r?\n", "")
-  local ok, parsed = pcall(pandoc.read, "---\n" .. raw:gsub("[%*_]", SWAP) .. "\n---\n",
-    "commonmark+yaml_metadata_block")
-  if not ok then units.error("values: " .. vname, "cannot read the YAML: " .. tostring(parsed)) end
+  local doc, err = yaml.parse(raw)
+  if not doc then units.error("values: " .. vname, err) end
 
-  local entries, any = {}, false
   local root = source_root(pandoc.path.directory(p))
-  for k, v in pairs(parsed.meta) do
-    local key = unswap(k)
+  local entries = {}
+  for _, key in ipairs(doc.keys) do
     if not key:match("^[%w_%-]+[%w_%-%.]*$") or key:find("..", 1, true) or key:sub(-1) == "." then
       units.error("values: " .. vname, "invalid key " .. key .. " (use dotted names such as stage0.bof.gain)")
     end
-    entries[key] = check_entry(vname, key, v, root)
-    any = true
-  end
-  -- A file that is not a YAML mapping reads as an empty metadata block.
-  if not any then
-    for line in raw:gmatch("[^\r\n]+") do
-      if line:match("%S") and not line:match("^%s*#") then
-        units.error("values: " .. vname, "expected a mapping of dotted keys to entries")
-      end
-    end
+    entries[key] = check_entry(vname, key, doc.items[key], root)
   end
 
-  cache[p] = { name = vname, entries = entries }
+  cache[p] = { name = vname, keys = doc.keys, entries = entries }
   return cache[p]
 end
 

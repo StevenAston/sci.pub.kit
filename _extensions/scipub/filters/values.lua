@@ -8,7 +8,17 @@ local values = require("../lib/values")
 
 local function Pandoc(doc)
   local used = {}
+  local docname = pandoc.path.filename(quarto.doc.input_file)
   doc = doc:walk({
+    -- Quarto leaves shortcodes in maths unresolved, so the number would be
+    -- missing from the output without any error.
+    Math = function(m)
+      local key = m.text:match("{{<%s*val%s+([^%s>]+)")
+      if key then
+        assert(false, "scipub: " .. docname .. ": val: cannot be used inside maths (key "
+          .. key .. "); put it in running text")
+      end
+    end,
     Span = function(s)
       local key = s.attributes["data-scipub-val"]
       if key then
@@ -25,7 +35,6 @@ local function Pandoc(doc)
       if not used[key] then unused[#unused + 1] = key end
     end
     table.sort(unused)
-    local docname = pandoc.path.filename(quarto.doc.input_file)
     for _, key in ipairs(unused) do
       quarto.log.warning("scipub: " .. docname .. ": values: " .. file.name .. ": "
         .. key .. ": never used in the text")

@@ -1,0 +1,8 @@
+---
+title: "Value inside maths"
+date: 2026-12-09
+format:
+  scipub-html: default
+---
+
+The gain is $g = {{< val stage0.bof.gain >}}$ and the loss is {{< val stage0.bof.loss >}}.
