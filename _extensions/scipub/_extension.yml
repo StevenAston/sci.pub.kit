@@ -1,0 +1,22 @@
+title: scipub
+author: Steven Aston
+version: 0.1.0
+quarto-required: ">=1.11.0"
+contributes:
+  formats:
+    common:
+      # Numeric citations by default (SPEC §2). Author-date alternative:
+      #   csl: _extensions/scipub/csl/elsevier-harvard.csl
+      csl: csl/elsevier-with-titles.csl
+      link-citations: true
+      number-sections: true
+    pdf:
+      pdf-engine: pdflatex
+      keep-tex: true
+      include-in-header: latex/preamble.tex
+      default-image-extension: pdf
+    html:
+      default-image-extension: svg
+      # MathJax 4 (Quarto 1.11 default) loads mhchem on its own when it meets
+      # \ce or \pu; checked in a headless browser on 2026-12-08.
+      html-math-method: mathjax

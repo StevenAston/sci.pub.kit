@@ -1,0 +1,13 @@
+---
+title: "Author-date citation switch"
+bibliography: references.json
+csl: _extensions/scipub/csl/elsevier-harvard.csl
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+Bracketed citation [@saldi2009] and narrative citation @gislason2003.
+
+::: {#refs}
+:::

@@ -7,22 +7,25 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ## Checkpoint 1 — foundation
 
 ### T1 — Scaffold the repository
+
 - **Depends:** —
-- **Status:** blocked (needs Steve) — scaffold committed on `cp1-foundation`; Quarto 1.11.9 (Pandoc 3.10) confirmed on conda-forge for `win-64` and `linux-64`, locked, and installed and run on Linux. Still needed for done: Steve runs `pixi install` and `pixi run quarto-version` on Windows, creates the GitHub remote and pushes so CI runs on both operating systems.
+- **Status:** done — scaffold with pixi + Quarto 1.11.9 (Pandoc 3.10) from conda-forge; `pixi run quarto-version` verified on Windows (Steve) and Linux; CI green on both at `0c90615`. Landed directly on `main` (branch renamed during first push; Steve chose to keep it).
 - **Spec:** §4.1, §11
 - **Do:** `git init`; `pixi.toml` (platforms `win-64`, `linux-64`; `quarto` from conda-forge if available, otherwise record the gap and stop for T2), committed `pixi.lock`; the §4.1 folders with only what this task needs; `.gitignore` (render outputs, `_freeze/`, TinyTeX cache); `.gitattributes` normalising line endings for golden files; `LICENSE` (MIT); `README.md` stub; `CHANGELOG.md`; `docs/adr/0000-template.md` copied in form from e2.geothermal.seal; GitHub Actions CI on Windows and Ubuntu using `prefix-dev/setup-pixi` that runs `quarto --version`. Steve creates the GitHub remote; the agent does not.
 - **Done when:** `pixi install` and `pixi run quarto --version` succeed locally on Windows and in CI on both operating systems, and the Commands section of `AGENTS.md` matches reality.
 
 ### T2 — Toolchain and test harness (ADR 0001, ADR 0002) — CHECKPOINT 1
+
 - **Depends:** T1
-- **Status:** todo
+- **Status:** done (approved by Steve, 2026-12-08) — ADRs 0001 (B) and 0002 (A) accepted; Lua golden-file runner, lint, `tex-deps`, smoke and broken-golden self-test fixtures, `tex-packages.txt` (koma-script, caption, mhchem, siunitx, newunicodechar) and pinned TinyTeX-1 CI. CI green on Windows and Ubuntu at `2ff31a9` (run #6); `pixi run test` passes locally on Windows after `pixi run tex-deps`.
 - **Spec:** §2, §11, §14
 - **Do:** ADR 0001 — Quarto version pin; TinyTeX install method and version pin for CI; the list of LaTeX packages to preinstall (mhchem, siunitx, newunicodechar, hyperref and their dependencies); whether Quarto on conda-forge is adequate on both platforms or another install route is needed. ADR 0002 — how tests run without putting Python in the extension: candidates are a Lua runner, Quarto's own render plus a shell/PowerShell comparison script, or a dev-only pytest environment outside `_extensions/`. Compare on Windows support, golden-file diffing and how clearly failures read. Implement the chosen harness with one passing smoke test that renders an empty document.
 - **Done when:** Steve approves ADRs 0001 and 0002; CI on both operating systems installs the pinned TinyTeX with the preinstalled package list, renders the smoke document to PDF with pdfLaTeX without any network package fetch, and the harness reports a deliberately broken golden file as a failure.
 
 ### T3 — Extension skeleton and plain formats — CHECKPOINT 1
+
 - **Depends:** T2
-- **Status:** todo
+- **Status:** review — `scipub-pdf`/`scipub-html` formats; pdfLaTeX preamble (mhchem v4, siunitx with comma grouping, `newunicodechar` table limited to characters pdfLaTeX lacks: tested list); numeric CSL (Elsevier with titles) default, author–date (Elsevier Harvard) one line away, with a fixture; example paper with 3 real references (DOIs checked on Crossref), reproducible PDF+SVG figure, table, `\ce{}` equation; runner copies the extension into each fixture and supports custom formats and `dir:`/`doc:`. MathJax 4.1.3 renders `\ce{}` in a headless browser with no extra configuration, so no HTML include is shipped. Verified on Linux with TinyTeX-1 and auto-install off.
 - **Spec:** §4, §7.1, §7.2
 - **Do:** `_extensions/scipub/_extension.yml` declaring `scipub-pdf` and `scipub-html`; `latex/preamble.tex` (mhchem v4, siunitx with the §5 number formatting, `newunicodechar` table, hyperref); `html/mathjax.html` loading mhchem; numeric CSL as default with an author–date CSL alongside; `example/` with a minimal `paper.qmd`, `_quarto.yml`, a three-entry CSL-JSON bibliography of real references, one figure (PDF and SVG), one table and one display equation containing `\ce{}`.
 - **Done when:** `quarto render example/` produces a PDF via pdfLaTeX and an HTML page on both CI platforms; the equation's `\ce{}` renders in both (checked in the `.tex` and by the presence of MathJax mhchem output in a headless check, or by Steve's visual check recorded in the PR if the harness cannot do it); switching to author–date is a one-line change in `_quarto.yml` and is shown working in a fixture; golden `.tex` and HTML committed.
@@ -30,6 +33,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ## Checkpoint 2 — authoring features and example
 
 ### T4 — `ce` and `pu` shortcodes
+
 - **Depends:** T3
 - **Status:** todo
 - **Spec:** §5
@@ -37,6 +41,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** fixtures cover a formula (CaCO3), an ion (SO4^2-), a reaction with an equilibrium arrow and a `pu` quantity; golden output matches in both formats; a malformed call produces a `scipub:` error naming the shortcode.
 
 ### T5 — `qty` and `num` shortcodes with Imperial conversion
+
 - **Depends:** T3
 - **Status:** todo
 - **Spec:** §5
@@ -44,6 +49,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** fixtures cover each unit family, a temperature conversion (offset, not just scale), a value with `imp=` and one without, and percent and °C spacing; an unknown unit pair is an error naming the pair; HTML and LaTeX golden output match.
 
 ### T6 — Values file, schema and `val` shortcode
+
 - **Depends:** T5
 - **Status:** todo
 - **Spec:** §6
@@ -51,6 +57,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** fixtures show: a missing key fails the render; an entry missing `source.kind` fails with a message naming the key; a `file` source whose content changed fails as stale; the same file checked out with CRLF line endings is **not** reported stale; an unused entry produces a warning; each source kind renders correctly.
 
 ### T7 — Checks and warning summary
+
 - **Depends:** T4, T5, T6
 - **Status:** todo
 - **Spec:** §8
@@ -58,6 +65,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** every row of SPEC §8 has a fixture that triggers it at the stated level and one that shows it suppressed or absent; a clean fixture produces no warnings.
 
 ### T8 — Provenance appendix
+
 - **Depends:** T6
 - **Status:** todo
 - **Spec:** §9
@@ -65,6 +73,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Done when:** the example's appendix lists exactly the values and figures the text uses, in both formats; a figure with a manifest entry shows its run keys; golden output matches.
 
 ### T9 — Complete example paper and README — CHECKPOINT 2
+
 - **Depends:** T7, T8
 - **Status:** todo
 - **Spec:** §14
@@ -74,6 +83,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ## Checkpoint 3 — Zenodo release
 
 ### T10 — Zenodo deposit workflow (Sandbox, draft only) — CHECKPOINT 3
+
 - **Depends:** T9
 - **Status:** todo
 - **Spec:** §10

@@ -18,3 +18,13 @@ TinyTeX/
 # IDE & OS
 .DS_Store
 Thumbs.db
+
+# Test runner scratch output
+tests/_work/
+
+# Session handoff files (local only)
+.handoff/
+
+# Example render output (pixi run example)
+example/_output/
+example/paper.tex

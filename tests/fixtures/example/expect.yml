@@ -1,0 +1,4 @@
+# The example paper itself (T3): both scipub formats, golden .tex and .html.
+dir: ../../../example
+doc: paper.qmd
+formats: [scipub-pdf, scipub-html]
