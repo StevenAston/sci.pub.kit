@@ -89,7 +89,8 @@ are listed together in one block after the filters run, before LaTeX starts:
 ```
 
 - **Bare number with unit** (warning): a number followed by a unit that `qty`
-  accepts, outside `qty` and `val`. Units that are also words or labels
+  accepts, outside `qty` and `val`. The message includes any sign and
+  scientific exponent written with `e` or `E`. Units that are also words or labels
   (`a`, `d`, `l`, `in`, `pm`, and `A`, `C`, `D`, `F`, `H`, `S`, `T`) are not
   reported, and without a space only `%` and `°` units count. Keep one
   instance as typed with `[25 MPa]{.literal}`.
@@ -100,8 +101,11 @@ are listed together in one block after the filters run, before LaTeX starts:
 - **Unicode** (error, PDF only): a character in text or code that pdfLaTeX
   cannot typeset, that is, neither native to pdfLaTeX (accented Latin letters,
   °, µ, ±, ×, dashes, quotes) nor in the preamble table (common Greek letters, subscript and
-  superscript digits, ≈, ≤, ≥ and others). Maths is left to LaTeX.
-- **Unknown citation key** (error): a `[@key]` missing from the bibliography.
+  superscript digits, ≈, ≤, ≥ and others). The check accounts for the uppercase
+  section style and for the spaces that pdfLaTeX cannot typeset in fenced code.
+  Maths is left to LaTeX.
+- **Unknown citation key** (error): a `[@key]` missing from the bibliography,
+  including citations in the abstract and other metadata.
 - Missing `val` key, stale `file` source and unused values: see above.
   Unknown Imperial pair: see `qty`.
 

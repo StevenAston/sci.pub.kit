@@ -2,10 +2,12 @@
 # The shortcode and .literal cases show it absent and suppressed.
 formats: [scipub-html]
 messages:
-  - "scipub: 5 warnings in doc.qmd"
+  - "scipub: 7 warnings in doc.qmd"
   - "scipub: doc.qmd: bare number with unit: 25 MPa"
   - "scipub: doc.qmd: bare number with unit: 12 h"
   - "scipub: doc.qmd: bare number with unit: 60 °C"
   - "scipub: doc.qmd: bare number with unit: 3%"
   - "scipub: doc.qmd: bare number with unit: 2.5"
+  - "scipub: doc.qmd: bare number with unit: −5 °C"
+  - "scipub: doc.qmd: bare number with unit: 1.2e-3 mol/L"
 absent: ["40 MPa", "70 MPa", "2032"]

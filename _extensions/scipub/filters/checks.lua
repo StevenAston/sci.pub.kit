@@ -38,17 +38,21 @@ local NOT_UNITS = {
 
 -- Space, no-break space, narrow no-break space, thin space.
 local GAPS = { " ", "\u{A0}", "\u{202F}", "\u{2009}" }
+local NUMBER = re.compile([[
+  number <- { ('+' / '-' / '−')? ([0-9]+ (',' [0-9]+)* ('.' [0-9]+)? / '.' [0-9]+)
+            ([eE] ('+' / '-' / '−')? [0-9]+)? } {}
+]])
 
 local function bare_numbers(text, found)
   local pos = 1
   while true do
-    local s, e = text:find("%d[%d,%.]*", pos)
+    local s = text:find("[+%-%d.−]", pos)
     if not s then return end
-    pos = e + 1
+    local num, next_pos = NUMBER:match(text, s)
+    pos = next_pos or s + 1
     -- Skip digits inside words, formulas and versions (H2O, v1.2).
-    if s == 1 or not text:sub(s - 1, s - 1):match("[%w%.,_]") then
-      local num = text:sub(s, e):gsub("[,%.]+$", "")
-      local rest = text:sub(s + #num)
+    if num and (s == 1 or not text:sub(s - 1, s - 1):match("[%w%._]")) then
+      local rest = text:sub(pos)
       local gap = ""
       for _, g in ipairs(GAPS) do
         if rest:sub(1, #g) == g then gap = g; break end
@@ -71,9 +75,19 @@ end
 
 -- Hand-written citation --------------------------------------------------------
 
--- A surname: a capital (ASCII or Latin-1) then letters, digits, apostrophes,
--- hyphens and any non-ASCII byte (accents).
-local NAME = "[%u\195-\197][%w\128-\255'%-]*"
+-- Recognise common surname particles without treating arbitrary phrases as names.
+local space = lpeg.S(" \t")^1
+local particle_word = lpeg.C(lpeg.R("az", "AZ")^1) * space
+local particles = {}
+for word in ("van von de del der den da dos das di du la le ten ter"):gmatch("%S+") do
+  particles[word] = true
+end
+local function is_particle(_, _, word)
+  return particles[word:lower()]
+end
+local family_name = lpeg.R("AZ", "\195\197") * (lpeg.R("az", "AZ", "09", "\128\255") + lpeg.S("'-"))^0
+local name = lpeg.C(lpeg.Cmt(particle_word, is_particle)^1 * family_name + family_name) * lpeg.Cp()
+local author_connector = space * (lpeg.P("and") + lpeg.P("&")) * space
 
 -- Capitalised words that precede a year without being an author.
 local NOT_NAMES = {}
@@ -86,36 +100,25 @@ for w in ([[January February March April May June July August September
   NOT_NAMES[w] = true
 end
 
--- Second-author forms; the last one is a single author.
-local AUTHORS = {
-  "^%s+et%s+al%.?(.*)$",
-  "^%s+and%s+" .. NAME .. "(.*)$",
-  "^%s+&%s+" .. NAME .. "(.*)$",
-  "^(.*)$",
-}
+local function multiple_authors(text, pos)
+  local et_al_end = text:match("^%s+et%s+al%.?()", pos)
+  if et_al_end then return et_al_end end
+  local second = author_connector:match(text, pos)
+  if second then
+    local _, second_end = name:match(text, second)
+    return second_end
+  end
+end
 
 -- "Smith et al., 2016", "Smith and Jones 2016", "Smith, 2016a, p. 4".
 local function is_author_year(part)
   part = part:gsub("^%s+", ""):gsub("^see%s+", ""):gsub("^e%.g%.,?%s+", ""):gsub("^cf%.%s+", "")
-  local name, rest = part:match("^(" .. NAME .. ")(.*)$")
-  if not name or NOT_NAMES[name] then return false end
-  for _, p in ipairs(AUTHORS) do
-    local r = rest:match(p)
-    local year, tail = (r or ""):match("^,?%s+(%d%d%d%d)%l?(.*)$")
-    year = tonumber(year)
-    if year and year >= 1600 and year <= 2099 and (tail == "" or tail:match("^[,%s]")) then
-      return true
-    end
-  end
-  return false
+  local first, pos = name:match(part)
+  if not first or NOT_NAMES[first] then return false end
+  local year, tail = part:match("^,?%s+(%d%d%d%d)%l?(.*)$", multiple_authors(part, pos) or pos)
+  year = tonumber(year)
+  return year and year >= 1600 and year <= 2099 and (tail == "" or tail:match("^[,%s]"))
 end
-
--- "Smith et al. (2016)", "Smith and Jones (2016)", "Smith & Jones (2016)".
-local NARRATIVE = {
-  "%f[%w\128-\255](" .. NAME .. "%s+et%s+al%.?%s+%(%d%d%d%d%l?%))",
-  "%f[%w\128-\255](" .. NAME .. "%s+and%s+" .. NAME .. "%s+%(%d%d%d%d%l?%))",
-  "%f[%w\128-\255](" .. NAME .. "%s+&%s+" .. NAME .. "%s+%(%d%d%d%d%l?%))",
-}
 
 local function citations(text, found)
   -- Pandoc's smart extension puts a no-break space after "al." and other
@@ -129,9 +132,16 @@ local function citations(text, found)
       end
     end
   end
-  for _, p in ipairs(NARRATIVE) do
-    for m in text:gmatch(p) do
-      if not NOT_NAMES[m:match("^" .. NAME)] then found[#found + 1] = m end
+  local next_start = 1
+  for start in text:gmatch("()%f[%w\128-\255]") do
+    if start >= next_start then
+      local first, pos = name:match(text, start)
+      local authors_end = first and not NOT_NAMES[first] and multiple_authors(text, pos)
+      local finish = authors_end and text:match("^%s+%(%d%d%d%d%l?%)()", authors_end)
+      if finish then
+        found[#found + 1] = text:sub(start, finish - 1)
+        next_start = finish
+      end
     end
   end
 end
@@ -146,7 +156,8 @@ local NATIVE = {
   { 0x00A0, 0x0125 }, { 0x0128, 0x0137 }, { 0x0139, 0x013E }, { 0x0141, 0x0148 },
   { 0x014A, 0x0165 }, { 0x0168, 0x017E }, { 0x0192, 0x0192 }, { 0x01C4, 0x01D4 },
   { 0x01E2, 0x01E3 }, { 0x01E6, 0x01EB }, { 0x01F0, 0x01F0 }, { 0x01F4, 0x01F5 },
-  { 0x0218, 0x021B }, { 0x0232, 0x0233 }, { 0x0237, 0x0237 }, { 0x1E02, 0x1E03 },
+  { 0x0218, 0x021B }, { 0x0232, 0x0233 }, { 0x0237, 0x0237 }, { 0x02C6, 0x02C7 },
+  { 0x02D8, 0x02D9 }, { 0x02DB, 0x02DD }, { 0x0E3F, 0x0E3F }, { 0x1E02, 0x1E03 },
   { 0x1E0D, 0x1E0D }, { 0x1E1E, 0x1E21 }, { 0x1E25, 0x1E25 }, { 0x1E30, 0x1E31 },
   { 0x1E37, 0x1E37 }, { 0x1E43, 0x1E43 }, { 0x1E45, 0x1E45 }, { 0x1E47, 0x1E47 },
   { 0x1E5B, 0x1E5B }, { 0x1E63, 0x1E63 }, { 0x1E6D, 0x1E6D }, { 0x1E8E, 0x1E91 },
@@ -157,9 +168,14 @@ local NATIVE = {
   { 0x20A6, 0x20A6 }, { 0x20A9, 0x20A9 }, { 0x20AB, 0x20AC }, { 0x20B1, 0x20B1 },
   { 0x2103, 0x2103 }, { 0x2116, 0x2117 }, { 0x211E, 0x211E }, { 0x2120, 0x2120 },
   { 0x2122, 0x2122 }, { 0x2126, 0x2127 }, { 0x212E, 0x212E }, { 0x2190, 0x2193 },
-  { 0x2329, 0x232A }, { 0x25E6, 0x25E6 }, { 0x25EF, 0x25EF }, { 0x266A, 0x266A },
-  { 0x27E8, 0x27E9 }, { 0xFB00, 0xFB06 },
+  { 0x2329, 0x232A }, { 0x2422, 0x2423 }, { 0x25E6, 0x25E6 }, { 0x25EF, 0x25EF },
+  { 0x266A, 0x266A }, { 0x27E8, 0x27E9 }, { 0xFB00, 0xFB06 }, { 0xFEFF, 0xFEFF },
 }
+
+-- LaTeX's \MakeUppercase turns these supported lowercase characters into
+-- uppercase characters that the PDF preamble and fonts cannot typeset.
+local UPPERCASE_UNSUPPORTED = {}
+for _, cp in utf8.codes("µƒαβεκμνρτχḍḥḷṃṅṇṛṣṭ") do UPPERCASE_UNSUPPORTED[cp] = true end
 
 -- The `\newunicodechar` table in latex/preamble.tex, read so the check and
 -- the table cannot drift apart.
@@ -184,21 +200,38 @@ end
 -- Text, inline code and code blocks; maths is left to LaTeX.
 local function unicode_errors(blocks, docname)
   local table_set, seen, errors = preamble_table(), {}, {}
-  local function scan(text)
+  local function scan(text, in_verbatim, in_section_heading)
     for _, cp in utf8.codes(text) do
-      if not seen[cp] and not typesets(cp, table_set) then
+      local reason
+      if not typesets(cp, table_set) then
+        reason = "has no pdfLaTeX mapping"
+      elseif in_verbatim and (cp == 0x200B or cp == 0x202F) then
+        reason = "has no pdfLaTeX mapping inside fenced code"
+      elseif in_section_heading and UPPERCASE_UNSUPPORTED[cp] then
+        reason = "has no pdfLaTeX mapping after uppercasing the section heading"
+      end
+      if reason and not seen[cp] then
         seen[cp] = true
         errors[#errors + 1] = string.format(
-          "scipub: %s: unicode: %s (U+%04X) in \"%s\" has no pdfLaTeX mapping; "
-            .. "write it in maths or through a shortcode",
-          docname, utf8.char(cp), cp, text)
+          "scipub: %s: unicode: %s (U+%04X) in \"%s\" %s",
+          docname, utf8.char(cp), cp, text, reason)
       end
     end
   end
   blocks:walk({
+    traverse = "topdown",
+    Header = function(h)
+      if h.level == 1 then
+        h.content:walk({
+          Str = function(s) scan(s.text, false, true) end,
+          Code = function(c) scan(c.text, false, true) end,
+        })
+        return h, false
+      end
+    end,
     Str = function(s) scan(s.text) end,
     Code = function(c) scan(c.text) end,
-    CodeBlock = function(c) scan(c.text) end,
+    CodeBlock = function(c) scan(c.text, true) end,
   })
   return errors
 end
@@ -207,10 +240,13 @@ end
 
 local function unknown_keys(doc)
   local ids, order = {}, {}
-  doc.blocks:walk({
+  doc:walk({
     Cite = function(c)
       for _, ci in ipairs(c.citations) do
-        if not ids[ci.id] then ids[ci.id] = true; order[#order + 1] = ci.id end
+        if ci.id ~= "*" and not ids[ci.id] then
+          ids[ci.id] = true
+          order[#order + 1] = ci.id
+        end
       end
     end,
   })
@@ -228,7 +264,22 @@ local function unknown_keys(doc)
   return unknown
 end
 
--- -------------------------------------------------------------------------------
+-- Pandoc implicit figures store the same source text as the visible caption
+-- and the image's alt text. Drop the redundant copy in the warnings walk.
+local function omit_repeated_alt(figure)
+  local body, caption = figure.content, figure.caption.long
+  if #body ~= 1 or #caption ~= 1 then return end
+  local block, label = body[1], caption[1]
+  if (block.t ~= "Plain" and block.t ~= "Para") or #block.content ~= 1
+    or (label.t ~= "Plain" and label.t ~= "Para") then return end
+  local image = block.content[1]
+  if image.t == "Image" and pandoc.utils.equals(image.caption, label.content) then
+    image.caption = {}
+    block.content = { image }
+    figure.content = { block }
+    return figure
+  end
+end
 
 local function Pandoc(doc)
   local docname = path.filename(quarto.doc.input_file)
@@ -238,6 +289,7 @@ local function Pandoc(doc)
   -- reaching its content.
   doc.blocks:walk({
     traverse = "topdown",
+    Figure = omit_repeated_alt,
     Span = function(s)
       if s.classes:includes("literal") then return s, false end
     end,

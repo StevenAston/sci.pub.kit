@@ -15,7 +15,7 @@ Calcite is {{< ce CaCO3 >}}. The seal held {{< qty 25 MPa >}} at
 
 PHREEQC [@parkhurst2013] models the reactions, and Gislason and Oelkers
 [-@gislason2003] measured dissolution rates
-([Saldi et al., 2009]{.literal}).
+[(Saldi et al., 2009)]{.literal}.
 
 Ordinary prose stays quiet: one sample in 10 failed; panel 2 a shows the
 trend; 1 in 5 wells leaked; stage 2 A began at 3 pm; the 1990s saw growth;

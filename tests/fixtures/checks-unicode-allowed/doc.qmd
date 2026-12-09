@@ -58,3 +58,5 @@ the preamble table. A TinyTeX update that drops one fails this fixture.
 → ↓ ∂ − ∝ ∞ ∼ ≈ ≠ ≤ ≥ 〈 〉 ◦ ◯ ♪
 
 ⟨ ⟩ ﬀ ﬁ ﬂ ﬃ ﬄ ﬅ ﬆ
+
+ˆ ˇ ˘ ˙ ˛ ˜ ˝ ฿ ␢ ␣ a﻿b

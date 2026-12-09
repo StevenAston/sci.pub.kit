@@ -5,4 +5,7 @@ fail: true
 messages:
   - "scipub: doc.qmd: unicode: ∑ (U+2211)"
   - "scipub: doc.qmd: unicode: ℓ (U+2113)"
-absent: ["U+2082", "U+03B1", "U+00E9"]
+  - "scipub: doc.qmd: unicode: α (U+03B1)"
+  - "U+200B"
+  - "U+202F"
+absent: ["U+2082", "U+00E9"]

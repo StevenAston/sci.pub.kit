@@ -2,6 +2,8 @@
 title: "Unknown citation keys"
 date: 2026-12-09
 bibliography: references.json
+abstract: "The abstract cites [@missingabstract]."
+nocite: '@*'
 format:
   scipub-pdf: default
   scipub-html: default

@@ -2,8 +2,11 @@
 # labels in parentheses show it absent.
 formats: [scipub-html]
 messages:
-  - "scipub: 3 warnings in doc.qmd"
+  - "scipub: 6 warnings in doc.qmd"
   - "scipub: doc.qmd: hand-written citation: (Gislason and Oelkers, 2003)"
   - "scipub: doc.qmd: hand-written citation: Saldi et al. (2009)"
   - "scipub: doc.qmd: hand-written citation: (Saldi et al., 2009; Parkhurst & Appelo 2013)"
+  - "scipub: doc.qmd: hand-written citation: (van Genuchten, 1980)"
+  - "scipub: doc.qmd: hand-written citation: (Van Genuchten 1980)"
+  - "scipub: doc.qmd: hand-written citation: van Genuchten and Nielsen (1985)"
 absent: ["June 2020", "Table 2", "Section 3", "parkhurst2013", "gislason2003"]
