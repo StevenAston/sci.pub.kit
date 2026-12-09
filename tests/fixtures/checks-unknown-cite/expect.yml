@@ -1,0 +1,6 @@
+# SPEC §8 unknown citation key: an error in both formats (citeproc would
+# print a question mark). Keys in the bibliography are not reported.
+formats: [scipub-pdf, scipub-html]
+fail: true
+messages: ["scipub: doc.qmd: citation: unknown keys alsomissing2021, nosuchkey2020"]
+absent: ["parkhurst2013"]

@@ -1,0 +1,8 @@
+# SPEC §8 Unicode in body: an error for PDF, naming each character.
+# Characters in the preamble table or native to pdfLaTeX are not reported.
+formats: [scipub-pdf]
+fail: true
+messages:
+  - "scipub: doc.qmd: unicode: ∑ (U+2211)"
+  - "scipub: doc.qmd: unicode: ℓ (U+2113)"
+absent: ["U+2082", "U+03B1", "U+00E9"]

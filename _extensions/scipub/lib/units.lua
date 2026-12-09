@@ -685,6 +685,11 @@ function M.parse_kwargs(shortcode, kwargs, allowed)
   return opts
 end
 
+-- True if `sym` is a unit `qty` accepts (for the bare-number check).
+function M.is_unit(sym)
+  return (pcall(M.parse_unit, "check", sym))
+end
+
 function M.render_inline(formatted)
   if quarto.doc.is_format("latex") then
     return pandoc.RawInline("latex", formatted.tex)

@@ -35,10 +35,13 @@ local function Pandoc(doc)
       if not used[key] then unused[#unused + 1] = key end
     end
     table.sort(unused)
+    -- Listed by filters/summary.lua in one block at the end of the run.
+    local warnings = doc.meta["scipub-warnings"] or pandoc.MetaList({})
     for _, key in ipairs(unused) do
-      quarto.log.warning("scipub: " .. docname .. ": values: " .. file.name .. ": "
+      warnings:insert("scipub: " .. docname .. ": values: " .. file.name .. ": "
         .. key .. ": never used in the text")
     end
+    if #warnings > 0 then doc.meta["scipub-warnings"] = warnings end
   end
   return doc
 end

@@ -169,6 +169,13 @@ One entry per value used in the text. A dotted path names the entry (`stage0.bof
 
 Warnings are listed in one block at the end of the render log, with file and line where Quarto exposes them.
 
+- **Where the block appears:** the summary filter runs last among the Lua filters, so the block comes after Quarto's and Pandoc's filter output but before citeproc's own messages and the LaTeX run; nothing inside the extension runs later. Quarto exposes no source lines to filters, so messages name the file and quote the text.
+- **Errors stop the render before the summary,** so warnings collected up to that point are not printed.
+- **Bare number with unit:** a number, then a space (ordinary, no-break, narrow no-break or thin) and a symbol `qty` accepts. Symbols that are also words or labels (`a`, `d`, `l`, `in`, `pm`, `A`, `C`, `D`, `F`, `H`, `S`, `T`) are not reported. Without a space, only `%` and `°` units count. Digits inside words and formulas (H2O, v1.2) are skipped. Text inside maths, code, citations, shortcode output and `.literal` spans is not checked.
+- **Hand-written citation:** parenthetical author–year ("(Smith et al., 2016)", "(Smith and Jones 2016; Lee, 2018)", "(see Smith, 2016a, p. 4)") and narrative forms with "et al.", "and" or "&" ("Smith et al. (2016)"). A single surname before a parenthesised year is not reported, since place names look the same. Months, "Figure", "Table" and similar labels before a year are not authors.
+- **Unicode in body:** applies to text, headings, inline code and code blocks; maths is left to LaTeX. The allowed set is the `\newunicodechar` table, read from `latex/preamble.tex` at render time, plus the characters pdfLaTeX typesets natively with T1 fontenc and lmodern, measured with TinyTeX through Pandoc's LaTeX writer (fixture `checks-unicode-allowed` compiles all of them). Since Unicode subscript digits are in the table, CO₂ typed in body text passes this check (§5's "trigger the Unicode check" is not implemented); write chemistry with `ce` anyway. The title, abstract and bibliography are not checked.
+- **Unknown citation key:** citation keys are compared with the entries `pandoc.utils.references` reads from `bibliography` and `references`, and all unknown keys are reported in one error.
+
 ## 9. Provenance appendix
 
 Generated, not hand-written. For each `val` used in the text it lists the key, the displayed value, the source kind and reference, and the section where it appears. For each figure it lists the files plus any run keys supplied in a per-figure `provenance:` attribute or a project figure manifest. In e2 that manifest is `reports/stage0_figure_manifests.json`. It replaces e2's current manual "source of the headline numbers" table.

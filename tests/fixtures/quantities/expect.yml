@@ -1,3 +1,4 @@
 formats: [scipub-pdf, scipub-html]
+absent: ["unknown Imperial unit pair"]
 output_absent:
   - "quarto-shortcode"

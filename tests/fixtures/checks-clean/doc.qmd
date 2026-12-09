@@ -1,0 +1,28 @@
+---
+title: "A clean document"
+date: 2026-12-09
+bibliography: references.json
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+## CO₂ storage at [2 km]{.literal}
+
+Calcite is {{< ce CaCO3 >}}. The seal held {{< qty 25 MPa >}} at
+{{< qty 60 °C >}} for {{< num 2032 >}} days, and the gain was
+{{< val stage0.gain >}}. A value kept as typed is [12 MPa]{.literal}.
+
+PHREEQC [@parkhurst2013] models the reactions, and Gislason and Oelkers
+[-@gislason2003] measured dissolution rates
+([Saldi et al., 2009]{.literal}).
+
+Ordinary prose stays quiet: one sample in 10 failed; panel 2 a shows the
+trend; 1 in 5 wells leaked; stage 2 A began at 3 pm; the 1990s saw growth;
+version 2.1 of the model; the survey (June 2020) and (Table 2, 2016). Greek
+α, the approximation ≈ and Gíslason's accent are typeset by pdfLaTeX.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

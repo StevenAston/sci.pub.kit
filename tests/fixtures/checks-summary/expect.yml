@@ -1,0 +1,8 @@
+# SPEC §8: warnings from different checks (the values filter and the checks
+# filter) are listed together in one block with a count.
+formats: [scipub-html]
+messages:
+  - "scipub: 3 warnings in doc.qmd"
+  - "scipub: doc.qmd: bare number with unit: 25 MPa"
+  - "scipub: doc.qmd: hand-written citation: (Gislason and Oelkers, 2003)"
+  - "scipub: doc.qmd: values: _values.yml: stage0.unused: never used in the text"

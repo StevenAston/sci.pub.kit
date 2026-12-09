@@ -77,6 +77,34 @@ YAML, as YAML libraries write by default. Flow style, anchors and duplicate keys
 are errors. The JSON Schema is
 `schema/values.schema.json`.
 
+## Checks
+
+Every render checks the text (SPEC §8). Warnings do not stop the render; they
+are listed together in one block after the filters run, before LaTeX starts:
+
+```
+(W) scipub: 2 warnings in paper.qmd:
+  scipub: paper.qmd: bare number with unit: 25 MPa; use qty or val, or mark it [25 MPa]{.literal}
+  scipub: paper.qmd: hand-written citation: (Gislason and Oelkers, 2003); cite with [@key] from the bibliography
+```
+
+- **Bare number with unit** (warning): a number followed by a unit that `qty`
+  accepts, outside `qty` and `val`. Units that are also words or labels
+  (`a`, `d`, `l`, `in`, `pm`, and `A`, `C`, `D`, `F`, `H`, `S`, `T`) are not
+  reported, and without a space only `%` and `°` units count. Keep one
+  instance as typed with `[25 MPa]{.literal}`.
+- **Hand-written citation** (warning): "(Smith et al., 2016)", "(Smith and
+  Jones 2016; Lee, 2018)", "Smith et al. (2016)", "Smith and Jones (2016)".
+  A single surname before a year in parentheses, "Smith (2016)", is not
+  reported, since place names look the same. `.literal` suppresses this too.
+- **Unicode** (error, PDF only): a character in text or code that pdfLaTeX
+  cannot typeset, that is, neither native to pdfLaTeX (accented Latin letters,
+  °, µ, ±, ×, dashes, quotes) nor in the preamble table (common Greek letters, subscript and
+  superscript digits, ≈, ≤, ≥ and others). Maths is left to LaTeX.
+- **Unknown citation key** (error): a `[@key]` missing from the bibliography.
+- Missing `val` key, stale `file` source and unused values: see above.
+  Unknown Imperial pair: see `qty`.
+
 ## Development
 
 ```

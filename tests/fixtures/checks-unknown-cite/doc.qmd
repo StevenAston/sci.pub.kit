@@ -1,0 +1,11 @@
+---
+title: "Unknown citation keys"
+date: 2026-12-09
+bibliography: references.json
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+PHREEQC [@parkhurst2013] is in the bibliography; the next two keys are not
+[@nosuchkey2020; @alsomissing2021].

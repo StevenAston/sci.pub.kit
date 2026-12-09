@@ -1,0 +1,90 @@
+[
+  {
+    "id": "parkhurst2013",
+    "type": "report",
+    "title": "Description of input and examples for PHREEQC version 3—A computer program for speciation, batch-reaction, one-dimensional transport, and inverse geochemical calculations",
+    "author": [
+      {
+        "family": "Parkhurst",
+        "given": "David L."
+      },
+      {
+        "family": "Appelo",
+        "given": "C. A. J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "publisher": "U.S. Geological Survey",
+    "collection-title": "U.S. Geological Survey Techniques and Methods",
+    "number": "book 6, chap. A43",
+    "page": "497 p.",
+    "URL": "https://pubs.usgs.gov/tm/06/a43/"
+  },
+  {
+    "id": "saldi2009",
+    "type": "article-journal",
+    "title": "Magnesite growth rates as a function of temperature and saturation state",
+    "author": [
+      {
+        "family": "Saldi",
+        "given": "Giuseppe D."
+      },
+      {
+        "family": "Jordan",
+        "given": "Guntram"
+      },
+      {
+        "family": "Schott",
+        "given": "Jacques"
+      },
+      {
+        "family": "Oelkers",
+        "given": "Eric H."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "container-title": "Geochimica et Cosmochimica Acta",
+    "DOI": "10.1016/j.gca.2009.06.035",
+    "volume": "73",
+    "page": "5646-5657"
+  },
+  {
+    "id": "gislason2003",
+    "type": "article-journal",
+    "title": "Mechanism, rates, and consequences of basaltic glass dissolution: II. An experimental study of the dissolution rates of basaltic glass as a function of pH and temperature",
+    "author": [
+      {
+        "family": "Gislason",
+        "given": "Sigurdur R."
+      },
+      {
+        "family": "Oelkers",
+        "given": "Eric H."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2003
+        ]
+      ]
+    },
+    "container-title": "Geochimica et Cosmochimica Acta",
+    "volume": "67",
+    "issue": "20",
+    "page": "3817-3832",
+    "DOI": "10.1016/S0016-7037(03)00176-5"
+  }
+]

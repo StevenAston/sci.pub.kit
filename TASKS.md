@@ -75,7 +75,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T7 — Checks and warning summary
 
 - **Depends:** T4, T5, T6
-- **Status:** todo
+- **Status:** doing (claude-code/opus-5.5)
 - **Spec:** §8
 - **Do:** filters for the bare-number-with-unit warning (with `[…]{.literal}` suppression), hand-written citation warning, Unicode-in-body error for PDF, unknown citation key error; a single summary block of all `scipub:` warnings at the end of the render log.
 - **Done when:** every row of SPEC §8 has a fixture that triggers it at the stated level and one that shows it suppressed or absent; a clean fixture produces no warnings.
@@ -117,3 +117,5 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - Journal LaTeX classes (Elsevier, AGU) as additional formats.
 - Plain-text copies of headings and the title that contain `qty`, `num` or `val`: PDF bookmarks (`\texorpdfstring` gets an empty second argument), `pdftitle` and the HTML `<title>` lose the number (T5 behaviour, found in the T6 review). Emit a plain-text form alongside the raw output.
 - Unused-values warning ignores conditional content: a `val` used only inside `.content-visible when-format="html"` is reported as never used in the PDF render, because Quarto removes that content before the check runs (T6 review). A warning only, as SPEC §8 sets it.
+- Unicode check outside the body: the title, abstract and bibliography entries are not checked, so a character pdfLaTeX cannot typeset there still fails with a raw LaTeX error (citeproc runs after every Lua filter; T7). `pandoc.utils.references` could supply the bibliography strings.
+- Project-added Unicode mappings: a project that adds its own `\newunicodechar` through `include-in-header` still gets the Unicode error, because the check reads only the kit's preamble table (T7). A metadata list of extra allowed characters would fix it.

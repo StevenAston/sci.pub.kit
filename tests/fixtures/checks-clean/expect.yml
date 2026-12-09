@@ -1,0 +1,5 @@
+# A clean document produces no scipub warnings or errors in either format:
+# every SPEC §8 check is absent. The prose paragraph only looks like
+# quantities and citations; [...]{.literal} suppresses the rest.
+formats: [scipub-pdf, scipub-html]
+absent: ["scipub:", "(W)"]

@@ -1,0 +1,5 @@
+# Every character the Unicode check allows (SPEC §8) must compile with
+# pdfLaTeX: guards the allow list against TinyTeX drift and shows the check
+# absent for allowed characters.
+formats: [scipub-pdf]
+absent: ["unicode:"]
