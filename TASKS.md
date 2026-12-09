@@ -91,7 +91,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T9 — Complete example paper and README — CHECKPOINT 2
 
 - **Depends:** T7, T8
-- **Status:** doing (Codex/gpt-6.2-sol)
+- **Status:** review — example covers every shortcode and all four value source kinds. Windows and Ubuntu CI passed at `356428b`. Steve to review the rendered PDF and HTML in checkpoint PR #5.
 - **Spec:** §14
 - **Do:** extend `example/` so it uses every shortcode, at least one `val` of each source kind, a citation in both bracketed and narrative form, a figure, a table and an equation with `\ce{}`; README covering installation into a project with `quarto add`, the values-file format, and the checks, in under one page plus reference sections.
 - **Done when:** SPEC §14 done conditions 1, 2, 4, 5 and 6 hold on both CI platforms; Steve has read the rendered example PDF and HTML.
