@@ -65,12 +65,16 @@ stage0.bof.gain:
 ```
 
 Keys are flat dotted names. `imp: <unit>` adds an Imperial conversion as in
-`qty`. A `file` path is relative to the repository root. Its hash is the SHA-1
+`qty`. A `file` path is relative to the values file's folder, or to
+`scipub-values-root: ..` (relative to the paper) for a repository root above
+`paper/`. Its hash is the SHA-1
 of the file with CRLF line endings converted to LF:
 `hashlib.sha1(data.replace(b"\r\n", b"\n")).hexdigest()` in Python. The
 render fails on a key the file lacks, an invalid entry or a stale `file`
 source. It warns about entries the text never uses. `scipub-values: <path>`
-in the metadata points at a values file elsewhere. The JSON Schema is
+in the metadata points at a values file elsewhere. The file must be block-style
+YAML, as YAML libraries write by default. Flow style, anchors and duplicate keys
+are errors. The JSON Schema is
 `schema/values.schema.json`.
 
 ## Development

@@ -68,7 +68,7 @@
         "ref": {
           "type": "string",
           "minLength": 1,
-          "description": "Run key, registry path, or for kind file a path relative to the repository root (the nearest folder above the values file holding .git, else the values file's folder), optionally followed by #locator, e.g. reports/stage0.csv#row=bof,col=gain."
+          "description": "Run key, registry path, or for kind file a relative path, resolved against the scipub-values-root metadata folder or by default the values file's folder, optionally followed by #locator, e.g. reports/stage0.csv#row=bof,col=gain."
         },
         "hash": {
           "type": "string",

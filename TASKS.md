@@ -115,3 +115,5 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - Switch from Sandbox to production Zenodo, after Steve has reviewed a Sandbox draft.
 - Write the concept DOI back into front matter automatically after first publication.
 - Journal LaTeX classes (Elsevier, AGU) as additional formats.
+- PDF bookmarks for headings that contain `qty`, `num` or `val`: `\texorpdfstring` currently gets an empty second argument, so the outline entry loses the number (T5 behaviour, found in the T6 review). Emit a plain-text form for the bookmark.
+- Unused-values warning ignores conditional content: a `val` used only inside `.content-visible when-format="html"` is reported as never used in the PDF render, because Quarto removes that content before the check runs (T6 review). A warning only, as SPEC §8 sets it.

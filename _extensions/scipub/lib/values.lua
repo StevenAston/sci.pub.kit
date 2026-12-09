@@ -22,23 +22,6 @@ local function read_file(p)
   return s
 end
 
--- `source.ref` paths are repository-relative: the nearest folder above the
--- values file that holds `.git`, else the values file's own folder.
-local function source_root(dir)
-  local d = dir
-  while true do
-    local ok, names = pcall(pandoc.system.list_directory, d)
-    if ok then
-      for _, n in ipairs(names) do
-        if n == ".git" then return d end
-      end
-    end
-    local up = pandoc.path.directory(d)
-    if up == d then return dir end
-    d = up
-  end
-end
-
 -- A file is current if source.hash matches the SHA-1 of its bytes with CRLF
 -- turned into LF (the rule generators follow), or of its raw bytes.
 local function is_current(bytes, hash)
@@ -137,6 +120,18 @@ local function values_path(meta)
   return pandoc.path.join({ dir, "_values.yml" }), false
 end
 
+-- Folder that `file` refs are relative to: `scipub-values-root` in the
+-- metadata, relative to the document (e.g. `..` for a repository root above
+-- paper/), or the values file's folder. No search, so a checkout and a copy
+-- of the paper resolve the same way.
+local function source_root(meta, values_file)
+  local opt = meta and meta["scipub-values-root"]
+  if opt then
+    return pandoc.path.join({ pandoc.path.directory(quarto.doc.input_file), pandoc.utils.stringify(opt) })
+  end
+  return pandoc.path.directory(values_file)
+end
+
 local cache = {}
 
 -- Returns { name = <file name>, keys = { ...in file order },
@@ -157,7 +152,7 @@ function M.load(meta)
   local doc, err = yaml.parse(raw)
   if not doc then units.error("values: " .. vname, err) end
 
-  local root = source_root(pandoc.path.directory(p))
+  local root = source_root(meta, p)
   local entries = {}
   for _, key in ipairs(doc.keys) do
     if not key:match("^[%w_%-]+[%w_%-%.]*$") or key:find("..", 1, true) or key:sub(-1) == "." then

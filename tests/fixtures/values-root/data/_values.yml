@@ -1,0 +1,11 @@
+# The values file sits in data/, but its file refs are relative to the
+# document's folder through scipub-values-root.
+stage0.bof.gain:
+  value: 12.3456
+  unit: "%"
+  digits: 1
+  source:
+    kind: file
+    ref: reports/summary.csv#row=bof,col=gain
+    hash: 00a3cde47c8601af57b8df3fe4a5a73f8b4e779c
+  note: Test fixture file.
