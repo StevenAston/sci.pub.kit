@@ -51,7 +51,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T4 — `ce` and `pu` shortcodes
 
 - **Depends:** T3
-- **Status:** doing (Codex) — implemented both shortcodes, documented quoting and escaping, and added PDF/HTML goldens and malformed-call fixtures. Awaiting Windows and Ubuntu CI.
+- **Status:** done — `ce` and `pu` shortcodes in paragraphs and headings (plain HTML `<sub>` for simple formulas, offline SVG otherwise; mhchem `\ce` and siunitx-backed `\pu` in pdfLaTeX), quoting/escaping docs, and 4 fixtures; CI green on Windows and Ubuntu at `eff3d3f`.
 - **Spec:** §5
 - **Do:** shortcodes emitting `\ce{}`/`\pu{}` for LaTeX; inline and in headings; argument quoting and escaping rules documented in README. **HTML (Steve, 2026-12-08):** simple formulas (only element symbols, digits, parentheses and state symbols, e.g. CO2, CaCO3, Mg2SiO4, H2O(l)) become plain HTML with `<sub>` (text that flows, copies and stays small); anything with charges, arrows, `^`, bonds or other mhchem syntax becomes inline SVG via the ADR 0003 path (emit a Math element containing `\ce{...}` so `htmlmath.lua` converts it). `pu` always goes the SVG route.
 - **Done when:** fixtures cover a formula (CaCO3, plain-HTML route), an ion (SO4^2-, SVG route), a reaction with an equilibrium arrow and a `pu` quantity; golden output matches in both formats; a malformed call produces a `scipub:` error naming the shortcode.
