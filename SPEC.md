@@ -119,7 +119,7 @@ One entry per value used in the text. A dotted path names the entry (`stage0.bof
 | `sign` | no | `always` to print `+` on positive values (e.g. volume gain) |
 | `imp` | no | Imperial unit for a parenthetical conversion |
 | `source.kind` | yes | `run`, `registry`, `file` or `assumption` |
-| `source.ref` | yes | Run key, registry path, or repo-relative file path with column/row locator |
+| `source.ref` | yes | Run key, registry path, or file path with column/row locator (`path#locator`, resolved as below) |
 | `source.hash` | for `file` | SHA-1 of the source file at generation time (change detection, not security; matches `pandoc.utils.sha1`) |
 | `note` | no | Free text for the provenance appendix |
 

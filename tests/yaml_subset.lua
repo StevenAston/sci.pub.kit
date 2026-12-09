@@ -116,6 +116,28 @@ if m then
   check("double-quoted escapes", scalar(m, "c.d", "hash") == "é\t\"q\" \\", scalar(m, "c.d", "hash"))
 end
 
+-- PyYAML 6 wrapping a long double-quoted string (escaped line break, then an
+-- escaped space) and a plain string holding backslashes.
+local w = parse("pyyaml wrapped double-quoted", [[
+a.b:
+  note: "Measured at 85 \xB0C in the second campaign, after the baseline drift correction\
+    \ from May was applied to every run."
+  ref: C:\data\xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\
+    tail with more words after the backslash here
+  hash: "ends with a backslash\\
+    then a plain break"
+]])
+if w then
+  check("escaped break", scalar(w, "a.b", "note") ==
+    "Measured at 85 °C in the second campaign, after the baseline drift correction from May was applied to every run.",
+    scalar(w, "a.b", "note"))
+  check("plain backslashes", scalar(w, "a.b", "ref") ==
+    "C:\\data\\x" .. string.rep("y", 70) .. "\\ tail with more words after the backslash here",
+    scalar(w, "a.b", "ref"))
+  check("escaped backslash then break", scalar(w, "a.b", "hash") == "ends with a backslash\\ then a plain break",
+    scalar(w, "a.b", "hash"))
+end
+
 -- Layout the review found rejected or truncated.
 local b = parse("leading blank, comments, document start", "\n# generated\n--- # start\n\na.b:   # entry\n  value: 1 # one\n\n...\n")
 if b then

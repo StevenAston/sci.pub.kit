@@ -60,7 +60,7 @@ local function quoted(lines, i, col, parent_indent)
   local s, pos, join = lines[i], col + 1, false
   while true do
     local buf, keep = {}, 0
-    local closed_at
+    local closed_at, escaped_break
     while pos <= #s do
       local c = s:sub(pos, pos)
       if q == "'" and c == "'" then
@@ -74,7 +74,7 @@ local function quoted(lines, i, col, parent_indent)
       elseif q == '"' and c == "\\" then
         local e = s:sub(pos + 1, pos + 1)
         if e == "" then
-          pos = pos + 1; break -- escaped line break
+          escaped_break = true; pos = pos + 1; break
         elseif HEX_LEN[e] then
           local hex = s:sub(pos + 2, pos + 1 + HEX_LEN[e])
           if not hex:match("^%x+$") or #hex ~= HEX_LEN[e] then fail(i, "bad \\" .. e .. " escape") end
@@ -102,7 +102,6 @@ local function quoted(lines, i, col, parent_indent)
     -- Line ended inside the string: drop trailing unescaped whitespace.
     local kept = table.concat(buf, "", 1, keep)
     local tail = table.concat(buf, "", keep + 1)
-    local escaped_break = q == '"' and pos > #s and s:sub(-1) == "\\"
     if not escaped_break then tail = tail:gsub("[ \t]+$", "") end
     text = kept .. tail
     if #parts > 0 and not join then text = text:match("^[ \t]*(.*)$") end
