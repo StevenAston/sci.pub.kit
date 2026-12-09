@@ -1,6 +1,6 @@
 # TASKS — sci.pub.kit
 
-Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<reason>)`. Agents set `doing`, then `done` once tests and lint pass. Tasks marked **CHECKPOINT** go to `review` and wait for Steve, who alone sets them `done`. There are three checkpoints: foundation (T2, T3); authoring features and example (T9); Zenodo release (T10). Rules are in `AGENTS.md`; scope and design are in `SPEC.md`.
+Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<reason>)`. Agents set `doing`, then `done` once tests and lint pass. Tasks marked **CHECKPOINT** go to `review` and wait for Steve, who alone sets them `done`. There are three checkpoints: foundation (T2, T3); authoring features, house style and example (T3b, T3c, T9); Zenodo release (T10). Rules are in `AGENTS.md`; scope and design are in `SPEC.md`.
 
 ---
 
@@ -25,12 +25,28 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T3 — Extension skeleton and plain formats — CHECKPOINT 1
 
 - **Depends:** T2
-- **Status:** review — `scipub-pdf`/`scipub-html` formats; pdfLaTeX preamble (mhchem v4, siunitx with comma grouping, `newunicodechar` table limited to characters pdfLaTeX lacks: tested list); numeric CSL (Elsevier with titles) default, author–date (Elsevier Harvard) one line away, with a fixture; example paper with 3 real references (DOIs checked on Crossref), reproducible PDF+SVG figure, table, `\ce{}` equation; runner copies the extension into each fixture and supports custom formats and `dir:`/`doc:`. MathJax 4.1.3 renders `\ce{}` in a headless browser with no extra configuration, so no HTML include is shipped. Verified on Linux with TinyTeX-1 and auto-install off.
+- **Status:** done (approved by Steve via merge of PR #1, 2026-12-08) — formats, preamble, CSL styles, example paper and fixtures; CI green on Windows and Ubuntu.
 - **Spec:** §4, §7.1, §7.2
 - **Do:** `_extensions/scipub/_extension.yml` declaring `scipub-pdf` and `scipub-html`; `latex/preamble.tex` (mhchem v4, siunitx with the §5 number formatting, `newunicodechar` table, hyperref); `html/mathjax.html` loading mhchem; numeric CSL as default with an author–date CSL alongside; `example/` with a minimal `paper.qmd`, `_quarto.yml`, a three-entry CSL-JSON bibliography of real references, one figure (PDF and SVG), one table and one display equation containing `\ce{}`.
 - **Done when:** `quarto render example/` produces a PDF via pdfLaTeX and an HTML page on both CI platforms; the equation's `\ce{}` renders in both (checked in the `.tex` and by the presence of MathJax mhchem output in a headless check, or by Steve's visual check recorded in the PR if the harness cannot do it); switching to author–date is a one-line change in `_quarto.yml` and is shown working in a fixture; golden `.tex` and HTML committed.
 
 ## Checkpoint 2 — authoring features and example
+
+### T3b — House style for the PDF (AASTeX-like) — CHECKPOINT 2
+
+- **Depends:** T3
+- **Status:** todo
+- **Spec:** §7.1
+- **Do:** restyle `scipub-pdf` after the AASTeX 6.31 two-column look (reference: arXiv:2401.18080v3 supplied by Steve), built on Quarto's own LaTeX template and our preamble, not on the AASTeX or REVTeX classes. Two columns by default, one column as a documented option; Computer Modern; US Letter; running header "Draft version ‹date›" top left (overridable by a `status:` field) and page number top right; title block with bold centred title, author names in small capitals as links with ORCID icons, italic affiliations, centred ABSTRACT over a full-width indented block, italic *Keywords:* line; numbered sections centred in capitals, subsections centred in italics; captions "**Figure 1.**" in small type; full-width figures, tables and equations available; muted-blue links without boxes; REFERENCES heading centred, hanging indent, small type. Citations stay numeric. HTML is unchanged. New LaTeX packages go in `tex-packages.txt`.
+- **Done when:** the example renders in the new style on both CI platforms with auto-install off; a fixture covers one-column mode, a full-width figure and a custom `status:` line; goldens updated; Steve has compared the example PDF with the reference and approved it.
+
+### T3c — Offline maths in HTML (ADR 0003) — CHECKPOINT 2
+
+- **Depends:** T3
+- **Status:** todo
+- **Spec:** §7.2
+- **Do:** ADR 0003 — render every formula in `scipub-html` to inline SVG at build time with MathJax 4 under Node, so the page needs no JavaScript or network for maths (Zenodo archive). Cover: Node from conda-forge via pixi, the MathJax package and version pin, where the script lives and how projects get it, how `\ce`/`\pu` (mhchem) and equation numbers/cross-references survive, and the change to AGENTS.md rule 1 (Node becomes allowed for this step). Implement after Steve approves the ADR.
+- **Done when:** Steve approves ADR 0003; the example HTML contains no MathJax script and no `\(`/`\[` source, renders every formula including `\ce{}` as SVG (checked in a headless browser with the network blocked), and goldens and CI pass on both platforms.
 
 ### T4 — `ce` and `pu` shortcodes
 
@@ -87,8 +103,8 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - **Depends:** T9
 - **Status:** todo
 - **Spec:** §10
-- **Do:** reusable GitHub Actions workflow triggered by a `paper-v*` tag: render PDF and HTML with the pinned TinyTeX, build the source archive (`paper.qmd`, `_values.yml`, figures, bibliography), create a new **draft** version of the paper record on **sandbox.zenodo.org** with metadata from `paper/zenodo.yml` (title, ORCID authors, CC-BY-4.0, version, `isSupplementedBy` link to the code record). Use an existing maintained action or `curl`; record the choice in ADR 0003. Steve creates the Sandbox token secret.
-- **Done when:** tagging the example produces a Sandbox draft with the PDF as the first file, the HTML and source archive attached, and correct metadata; the workflow never calls publish; no token appears in logs; ADR 0003 approved.
+- **Do:** reusable GitHub Actions workflow triggered by a `paper-v*` tag: render PDF and HTML with the pinned TinyTeX, build the source archive (`paper.qmd`, `_values.yml`, figures, bibliography), create a new **draft** version of the paper record on **sandbox.zenodo.org** with metadata from `paper/zenodo.yml` (title, ORCID authors, CC-BY-4.0, version, `isSupplementedBy` link to the code record). Use an existing maintained action or `curl`; record the choice in ADR 0004. Steve creates the Sandbox token secret.
+- **Done when:** tagging the example produces a Sandbox draft with the PDF as the first file, the HTML and source archive attached, and correct metadata; the workflow never calls publish; no token appears in logs; ADR 0004 approved.
 
 ---
 

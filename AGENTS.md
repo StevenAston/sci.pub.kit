@@ -28,7 +28,7 @@ Kept accurate by every task.
 
 ## Git
 
-1. **One branch per checkpoint:** `cp1-foundation` (T1–T3), `cp2-authoring` (T4–T9), `cp3-release` (T10). Create it from the latest `main` when the checkpoint's first task starts.
+1. **One branch per checkpoint:** `cp1-foundation` (T1–T3), `cp2-authoring` (T3b, T3c, T4–T9), `cp3-release` (T10). Create it from the latest `main` when the checkpoint's first task starts.
 2. **Commit per task**, message beginning with the task ID: `T4: ce and pu shortcodes`.
 3. **Push after every commit** so GitHub Actions runs on Windows and Ubuntu. A task is not done until CI passes on its last commit.
 4. **Open a draft pull request** to `main` when the branch is created; mark it ready at the checkpoint. Reason: the pull request is Steve's checkpoint review.
@@ -36,7 +36,7 @@ Kept accurate by every task.
 
 ## Mandatory rules
 
-1. **No Python, R or Node in `_extensions/`.** The extension must run with Quarto alone (SPEC §11). Development-only tooling outside `_extensions/` is allowed only as ADR 0002 decides. Reason: projects install the kit with `quarto add` and nothing else.
+1. **No Python, R or Node in `_extensions/`.** The extension must run with Quarto alone (SPEC §11); T3c/ADR 0003 may amend this for the HTML maths step only. Python is fine outside `_extensions/` for development and provenance scripts (ADR 0002). Reason: projects install the kit with `quarto add` and nothing else.
 2. **pdfLaTeX only** for PDF output. Never switch the engine to XeLaTeX or LuaLaTeX to get past a Unicode error; map the character in the preamble table or route it through a shortcode. Reason: arXiv compatibility (SPEC §2).
 3. **Never publish on Zenodo.** Workflows create **drafts** only, and only on the Zenodo Sandbox until Steve says otherwise. A published DOI cannot be withdrawn.
 4. **Never handle credentials.** Zenodo tokens live in GitHub Actions secrets that Steve creates. Do not ask for, print, log or commit a token.
