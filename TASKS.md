@@ -75,7 +75,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T7 — Checks and warning summary
 
 - **Depends:** T4, T5, T6
-- **Status:** doing (Codex/gpt-6.2-sol)
+- **Status:** done — render checks and one warning summary, with 29 render fixtures and 48 YAML checks. CI green on Windows and Ubuntu at `90037b9`.
 - **Spec:** §8
 - **Do:** filters for the bare-number-with-unit warning (with `[…]{.literal}` suppression), hand-written citation warning, Unicode-in-body error for PDF, unknown citation key error; a single summary block of all `scipub:` warnings at the end of the render log.
 - **Done when:** every row of SPEC §8 has a fixture that triggers it at the stated level and one that shows it suppressed or absent; a clean fixture produces no warnings.
