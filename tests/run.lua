@@ -126,6 +126,18 @@ local function diff(golden, actual)
   return out
 end
 
+-- A one-line pointer to the usual fix, added to failure reports.
+local function hint(out)
+  if out:find("missing packages", 1, true) then
+    return "\n(hint: a LaTeX package is missing. Run pixi run tex-deps; if the package is"
+      .. " new to the kit, add it to tex-packages.txt first.)"
+  end
+  if out:find("scipub: MathJax for offline HTML maths is not installed", 1, true) then
+    return "\n(hint: run pixi run scipub-math-setup)"
+  end
+  return ""
+end
+
 local failures, passed, failed = {}, 0, 0
 
 local function fail(name, msg)
@@ -153,7 +165,7 @@ local function run_fixture(name)
       if e.fail then
         if ok then fail(name, fmt .. " render succeeded but should fail"); ok_all = false end
       elseif not ok then
-        fail(name, fmt .. " render failed:\n" .. out); ok_all = false
+        fail(name, fmt .. " render failed:\n" .. out .. hint(out)); ok_all = false
       else
         if needs_pdf and not read(path.join({ work, stem .. ".pdf" })) then
           fail(name, fmt .. " produced no PDF:\n" .. out); ok_all = false
@@ -187,9 +199,7 @@ local function run_fixture(name)
       local ok, out = render(work, doc, "pdf")
       log[#log + 1] = out
       if not ok or not read(path.join({ work, stem .. ".pdf" })) then
-        local hint = out:find("missing packages", 1, true)
-          and "\n(hint: a LaTeX package is missing; add it to tex-packages.txt and run pixi run tex-deps)" or ""
-        fail(name, "PDF render failed:\n" .. out .. hint); ok_all = false
+        fail(name, "PDF render failed:\n" .. out .. hint(out)); ok_all = false
       end
     end
 
