@@ -94,7 +94,7 @@ The project owns how `_values.yml` is produced. The kit only defines the format 
 | `{{< ce "CaCO3" >}}` | Chemical formula or equation | `\ce{CaCO3}` (mhchem v4) | Simple formulas use text with `<sub>`. Other mhchem expressions use the §7.2 maths renderer. |
 | `{{< pu "25 MPa" >}}` | mhchem physical unit | `\pu{25 MPa}` (kit macro using siunitx) | §7.2 maths renderer with `\pu{}` |
 | `{{< qty 25 MPa >}}` | Number with SI unit | `\qty{25}{\mega\pascal}` (siunitx) | `25 MPa` with a narrow no-break space |
-| `{{< qty 2.5 km imp=ft >}}` | SI with Imperial in parentheses | `\qty{2.5}{\kilo\metre} (\qty{8200}{ft})` | `2.5 km (8,200 ft)` |
+| `{{< qty 2.5 km imp=ft >}}` | SI with Imperial in parentheses | `\qty{2.5}{\kilo\metre} (\qty{8200}{\foot})` | `2.5 km (8,200 ft)` |
 | `{{< num 2032 >}}` | Bare number, house formatting | `\num{2032}` | `2,032` |
 | `{{< val stage0.bof.gain_uncal >}}` | Value from `_values.yml` | per the entry's unit, as `qty` / `num` | same |
 

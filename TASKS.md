@@ -59,7 +59,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T5 — `qty` and `num` shortcodes with Imperial conversion
 
 - **Depends:** T3
-- **Status:** todo
+- **Status:** doing (Antigravity) — implemented qty and num with siunitx macro mapping, unbreakable HTML formatting, Imperial conversions across five unit families, and 4 fixtures. Awaiting Windows and Ubuntu CI.
 - **Spec:** §5
 - **Do:** `qty` and `num` emitting siunitx for LaTeX and formatted text (comma thousands separator, narrow no-break space before the unit) for HTML; `imp=` conversion from an explicit unit-pair table (length, mass, pressure, temperature, volume) with significant-figure handling; unit strings mapped to siunitx macros.
 - **Done when:** fixtures cover each unit family, a temperature conversion (offset, not just scale), a value with `imp=` and one without, and percent and °C spacing; an unknown unit pair is an error naming the pair; HTML and LaTeX golden output match.

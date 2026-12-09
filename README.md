@@ -25,6 +25,23 @@ reactions, bonds and physical units use the offline maths renderer. In PDF,
 `ce` uses mhchem and the kit supplies `\pu` using siunitx. Examples of unit
 notation include `mm2`, `kJ*mol-1`, `kJ/mol` and `J // mol K` (a stacked fraction).
 
+## Quantities and numbers
+
+Use `qty` for numbers with units and `num` for bare numbers, in paragraphs or
+headings.
+
+```markdown
+The stress is {{< qty 25 MPa >}} across {{< qty 2.5 km imp=ft >}} at
+{{< qty 25 °C imp=°F >}}, with {{< qty 12 % >}} porosity and
+{{< num 2032 >}} cells.
+```
+
+Give `qty` a number and a unit, plus optional `imp=<unit>` for a parenthetical
+Imperial conversion across length, mass, pressure, temperature and volume.
+Compound units such as `50 kJ/mol`, `1000 kg/m3` and quoted `"J/(mol K)"` map
+to `siunitx` macros in PDF and unbreakable narrow no-break spaces in HTML.
+Both `qty` and `num` group integer thousands from four digits with commas.
+
 ## Development
 
 ```

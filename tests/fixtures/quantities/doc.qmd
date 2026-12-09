@@ -1,0 +1,26 @@
+---
+title: "Quantities and numbers"
+date: 2026-12-08
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+# Flow across {{< qty 2.5 km imp=ft >}} at {{< qty 25 MPa >}} {#sec-flow}
+
+Bare numbers include {{< num 850 >}}, {{< num 2032 >}}, {{< num -0.12345 >}},
+{{< num +12.3 >}} and {{< num 1.2e-4 >}}.
+
+SI quantities include {{< qty 25 MPa >}}, {{< qty 12 % >}}, {{< qty 25 °C >}},
+{{< qty 45 um >}}, {{< qty 50 kJ/mol >}}, {{< qty 1000 kg/m3 >}},
+{{< qty 75.3 "J/(mol K)" >}} and {{< qty 1.2e-12 m2 >}}.
+
+Length covers {{< qty 2.5 km imp=ft >}} and {{< qty 0.050 m imp=in >}}.
+Mass covers {{< qty 120 kg imp=lb >}} and {{< qty 2.5 t imp=ton >}}.
+Pressure covers {{< qty 25 MPa imp=psi >}}.
+Temperature covers {{< qty 0 °C imp=°F >}}, {{< qty 25 °C imp=°F >}},
+{{< qty 100 °C imp=°F >}}, {{< qty -40 °C imp=°F >}},
+{{< qty 25.5 °C imp=°F >}} and {{< qty 298.15 K imp=°F >}}.
+Volume covers {{< qty 150 m3 imp=bbl >}} and {{< qty 10 L imp=gal >}}.
+
+Both {{< pu "25 MPa" >}} and {{< qty 25 MPa >}} render together.

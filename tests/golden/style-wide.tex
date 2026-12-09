@@ -119,9 +119,31 @@
 \sisetup{
   group-separator = {,},
   group-minimum-digits = 4,
+  group-digits = integer,
   output-decimal-marker = {.},
+  retain-explicit-plus = true,
   uncertainty-mode = separate,
 }
+\DeclareSIUnit\degreeFahrenheit{\text{\textdegree F}}
+\DeclareSIUnit\inch{in}
+\DeclareSIUnit\foot{ft}
+\DeclareSIUnit\yard{yd}
+\DeclareSIUnit\mile{mi}
+\DeclareSIUnit\acre{acre}
+\DeclareSIUnit\ounce{oz}
+\DeclareSIUnit\pound{lb}
+\DeclareSIUnit\shortton{ton}
+\DeclareSIUnit\psi{psi}
+\DeclareSIUnit\ksi{ksi}
+\DeclareSIUnit\gallon{gal}
+\DeclareSIUnit\barrel{bbl}
+\DeclareSIUnit\btu{Btu}
+\DeclareSIUnit\atmosphere{atm}
+\DeclareSIUnit\darcy{D}
+\DeclareSIUnit\annum{a}
+\DeclareSIUnit\scipubyear{yr}
+\DeclareSIUnit\ppm{ppm}
+\DeclareSIUnit\ppb{ppb}
 
 % Unicode characters pdfLaTeX does not handle natively (tested with
 % TinyTeX 2026, T1 + lmodern). °, µ, ±, ×, ¹²³, dashes, þ ð æ are native.
