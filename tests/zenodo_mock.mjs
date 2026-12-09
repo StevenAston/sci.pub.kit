@@ -202,6 +202,7 @@ await scenario("new version reuses an unfinished draft", {
 await scenario("rejected metadata fails the job", { mock: { rejectDraftUpdate: true } }, (r) => {
   assert.notEqual(r.code, 0);
   assert.match(r.out, /Zenodo rejected fields/);
+  assert.match(r.out, /draft \d+ was saved anyway; delete it at http:\/\/127\.0\.0\.1:\d+\/uploads\/\d+/);
 });
 
 await scenario("missing record fails", { meta: { ...META, record: "404404" } }, (r) => {
@@ -212,6 +213,12 @@ await scenario("missing record fails", { meta: { ...META, record: "404404" } }, 
 await scenario("production host is refused", { api: "https://zenodo.org/api" }, (r, s) => {
   assert.notEqual(r.code, 0);
   assert.match(r.out, /refusing API https:\/\/zenodo\.org\/api/);
+  assert.equal(s.log.length, 0);
+});
+
+await scenario("loopback with userinfo is refused", { api: "http://127.0.0.1:1@zenodo.org/api" }, (r, s) => {
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /refusing API/);
   assert.equal(s.log.length, 0);
 });
 

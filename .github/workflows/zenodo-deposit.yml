@@ -10,6 +10,7 @@
 #       uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
 #       with:
 #         paper-dir: paper
+#         tex-packages: tex-packages.txt
 #       secrets:
 #         zenodo-token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
 
@@ -27,9 +28,9 @@ on:
         type: string
         default: paper.qmd
       tex-packages:
-        description: Path (from the repository root) to a list of TeX packages to preinstall, one per line. Empty to skip.
+        description: Path (from the repository root) to the TeX packages to preinstall, one per line (copy the kit's tex-packages.txt). TinyTeX-1 lacks them and the render never fetches packages.
         type: string
-        default: ""
+        required: true
       tinytex-version:
         description: Pinned TinyTeX release (ADR 0001).
         type: string
@@ -75,10 +76,9 @@ jobs:
           echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
 
       - name: Preinstall TeX packages
-        if: inputs.tex-packages != ''
         env:
           TEX_PACKAGES: ${{ inputs.tex-packages }}
-        run: tlmgr install $(grep -v '^[[:space:]]*$' "$TEX_PACKAGES")
+        run: tlmgr install $(tr -d '\r' < "$TEX_PACKAGES" | grep -v '^[[:space:]]*$')
 
       - name: Install MathJax for offline HTML maths (ADR 0003)
         run: |
@@ -130,10 +130,10 @@ jobs:
           # set -x or curl -v here: the token is in a request header.
           set -euo pipefail
           API="${SCIPUB_ZENODO_API:-https://sandbox.zenodo.org/api}"
-          case "$API" in
-            https://sandbox.zenodo.org/api | http://127.0.0.1:*/api) ;;
-            *) echo "scipub: zenodo: refusing API $API (Sandbox only)" >&2; exit 1 ;;
-          esac
+          # Anchored: a glob here would let 127.0.0.1:1@other.host through.
+          if ! [[ $API == https://sandbox.zenodo.org/api || $API =~ ^http://127\.0\.0\.1:[0-9]{1,5}/api$ ]]; then
+            echo "scipub: zenodo: refusing API $API (Sandbox only)" >&2; exit 1
+          fi
           fail() { echo "scipub: zenodo: $*" >&2; exit 1; }
           [ -n "${ZENODO_TOKEN:-}" ] || fail "the zenodo-token secret is empty"
           work=$(mktemp -d)
@@ -161,6 +161,8 @@ jobs:
             if jq -e '(.errors? // []) | length > 0' "$work/resp" > /dev/null 2>&1; then
               echo "scipub: zenodo: $method $path: Zenodo rejected fields:" >&2
               jq -c '.errors' "$work/resp" >&2
+              # Zenodo keeps a draft despite field errors: name it for cleanup.
+              jq -r --arg u "${API%/api}/uploads/" 'select(.id) | "scipub: zenodo: draft \(.id) was saved anyway; delete it at \($u)\(.id)"' "$work/resp" >&2 || true
               exit 1
             fi
             cat "$work/resp"
@@ -220,9 +222,10 @@ jobs:
           zapi POST "/records/$id/draft/files" -H 'Content-Type: application/json' \
             --data-binary @"$work/keys.json" > /dev/null
           for f in "$pdf" "$html" "$zip"; do
-            zapi PUT "/records/$id/draft/files/$f/content" -H 'Content-Type: application/octet-stream' \
+            k=$(jq -rn --arg k "$f" '$k | @uri')
+            zapi PUT "/records/$id/draft/files/$k/content" -H 'Content-Type: application/octet-stream' \
               --data-binary @"$DEPOSIT_DIR/$f" > /dev/null
-            zapi POST "/records/$id/draft/files/$f/commit" > /dev/null
+            zapi POST "/records/$id/draft/files/$k/commit" > /dev/null
             echo "Uploaded $f"
           done
 

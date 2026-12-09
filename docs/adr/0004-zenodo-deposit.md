@@ -48,7 +48,7 @@ Research on 2026-12-09 (sources checked twice, unauthenticated read-only request
    - **Where it is stored:** it is read from the environment once and written as an `Authorization: Bearer` header into a mode-600 temporary file that curl reads with `-H @file`. The file is deleted on exit.
    - **What the job never does:** it never runs `set -x` or `curl -v`, and never puts the token in a URL or on a command line.
    - **What error messages show:** only Zenodo's `message`, `errors` fields and the HTTP status.
-   - **Job settings:** the job runs with `permissions: contents: read` and a concurrency group per repository, and never creates a GitHub Release.
+   - **Job settings:** the job runs with `permissions: contents: read` and a concurrency group per repository, and never creates a GitHub Release. GitHub keeps at most one pending run per group, so pushing a third tag while one deposit runs and another waits cancels the waiting one; push tags one at a time and re-run any cancelled deposit.
 8. **Offline test:** `tests/zenodo_mock.mjs` is a small loopback imitation of the endpoints above. `pixi run test-zenodo` runs the workflow's deposit step against it for a first deposit and for a new version. It checks:
    - the files and their order;
    - the default preview;

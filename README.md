@@ -184,7 +184,7 @@ jobs:
     uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
     with:
       paper-dir: paper
-      tex-packages: tex-packages.txt   # optional
+      tex-packages: tex-packages.txt   # copy of the kit's list; required
     secrets:
       zenodo-token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
 ```
