@@ -14,3 +14,38 @@ arrhenius.reference_temperature:
     kind: assumption
     ref: figures/make_arrhenius.py#T_ref
   note: Temperature used to normalise the relative rates.
+arrhenius.gas_constant:
+  value: 8.314462618
+  unit: J/(mol K)
+  digits: 6
+  source:
+    kind: registry
+    ref: registry.json#molar_gas_constant
+  note: CODATA 2018 molar gas constant used by the calculation.
+arrhenius.rate_at_100:
+  value: 57.6248593934563
+  digits: 0
+  source:
+    kind: run
+    ref: example.arrhenius.relative-rate
+arrhenius.rate_at_150:
+  value: 386.921526716703
+  digits: 0
+  source:
+    kind: file
+    ref: "figures/arrhenius.csv#temperature_c=150,relative_rate"
+    hash: 76e409ae6659d72d69783852d7ce9f5e9a1a2c3b
+arrhenius.rate_at_200:
+  value: 1737.18930757523
+  digits: 0
+  source:
+    kind: file
+    ref: "figures/arrhenius.csv#temperature_c=200,relative_rate"
+    hash: 76e409ae6659d72d69783852d7ce9f5e9a1a2c3b
+arrhenius.rate_at_250:
+  value: 5853.27446300939
+  digits: 0
+  source:
+    kind: file
+    ref: "figures/arrhenius.csv#temperature_c=250,relative_rate"
+    hash: 76e409ae6659d72d69783852d7ce9f5e9a1a2c3b

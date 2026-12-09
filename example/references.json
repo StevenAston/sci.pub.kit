@@ -86,5 +86,22 @@
     "issue": "20",
     "page": "3817-3832",
     "DOI": "10.1016/S0016-7037(03)00176-5"
+  },
+  {
+    "id": "tiesinga2021",
+    "type": "article-journal",
+    "title": "CODATA recommended values of the fundamental physical constants: 2018",
+    "author": [
+      { "family": "Tiesinga", "given": "Eite" },
+      { "family": "Mohr", "given": "Peter J." },
+      { "family": "Newell", "given": "David B." },
+      { "family": "Taylor", "given": "Barry N." }
+    ],
+    "issued": { "date-parts": [[2021]] },
+    "container-title": "Reviews of Modern Physics",
+    "volume": "93",
+    "issue": "2",
+    "page": "025010",
+    "DOI": "10.1103/RevModPhys.93.025010"
   }
 ]

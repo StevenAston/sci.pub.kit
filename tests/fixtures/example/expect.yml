@@ -1,7 +1,8 @@
-# The example paper itself (T3): both scipub formats, golden .tex and .html.
+# The example paper (T9) renders cleanly in both formats.
 dir: ../../../example
 doc: paper.qmd
 formats: [scipub-pdf, scipub-html]
+absent: ["scipub:"]
 # ADR 0003: no MathJax script and no raw TeX maths left in the HTML.
 output_absent:
   - "cdn.jsdelivr.net/npm/mathjax"

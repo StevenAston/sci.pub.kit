@@ -11,11 +11,9 @@ author:
 date: 2026-12-08
 keywords: [Quarto, mhchem, reaction kinetics, reproducible publishing]
 abstract: |
-  A short document that exercises the scipub formats: a citation in
-  bracketed and narrative form, a figure supplied as PDF and SVG, a table,
-  and a display equation written with mhchem. Its numbers come from the
-  Arrhenius equation with an illustrative activation energy, not from
-  measurements.
+  This example uses the Arrhenius equation to show how an illustrative
+  dissolution rate varies with temperature. A figure and table give the
+  model results, and a provenance appendix traces the values to their sources.
 bibliography: references.json
 scipub-figure-manifest: figure-provenance.json
 format:
@@ -49,30 +47,36 @@ $$ {#eq-relative}
 
 @fig-arrhenius plots @eq-relative for an illustrative
 activation energy of {{< val arrhenius.activation_energy >}} with
-a reference temperature of {{< val arrhenius.reference_temperature >}}, and @tbl-relative lists
-selected values.
+a reference temperature of {{< val arrhenius.reference_temperature >}}.
+The calculation uses the molar gas constant
+{{< val arrhenius.gas_constant >}} from the 2018 CODATA adjustment [@tiesinga2021].
+The curve samples {{< num 226 >}} temperatures at {{< pu "1 K" >}} intervals.
+At {{< qty 100 °C imp=°F >}}, the rate is about
+{{< val arrhenius.rate_at_100 >}} times the reference rate.
+@tbl-relative shows selected model results.
 
-![Rate relative to 25 °C from @eq-relative for an illustrative activation energy of 50 kJ mol⁻¹.](figures/arrhenius){#fig-arrhenius}
+![Relative rate from @eq-relative for an illustrative activation energy of {{< val arrhenius.activation_energy >}}.](figures/arrhenius){#fig-arrhenius fig-alt="The relative rate rises with temperature on a logarithmic scale."}
 
-| Temperature (°C) | Rate relative to 25 °C |
-|-----------------:|-----------------------:|
-|              100 |                     58 |
-|              150 |                    387 |
-|              200 |                  1,737 |
-|              250 |                  5,853 |
+| Temperature             | Rate relative to the reference |
+|------------------------:|-------------------------------:|
+| {{< qty 100 °C >}}      | {{< val arrhenius.rate_at_100 >}} |
+| {{< qty 150 °C >}}      | {{< val arrhenius.rate_at_150 >}} |
+| {{< qty 200 °C >}}      | {{< val arrhenius.rate_at_200 >}} |
+| {{< qty 250 °C >}}      | {{< val arrhenius.rate_at_250 >}} |
 
-: Relative rates from @eq-relative with $E_a = 50$ kJ mol⁻¹. {#tbl-relative}
+: Relative rates from @eq-relative, normalised to {{< val arrhenius.reference_temperature >}}. {#tbl-relative}
 
 ## A reaction written with mhchem
 
-Magnesite precipitation from dissolved magnesium and carbonate is
+Magnesite ({{< ce MgCO3 >}}) can precipitate from dissolved magnesium
+({{< ce "Mg^2+" >}}) and carbonate:
 
 $$
 \ce{Mg^2+ + CO3^2- <=> MgCO3(s)}
 $$ {#eq-magnesite}
 
-The same `\ce{}` source renders in the PDF (mhchem package) and in the HTML
-page (MathJax mhchem extension).
+The PDF typesets the equation with mhchem. The HTML embeds the typeset
+equation as an SVG so it can be read offline.
 
 ## References {.unnumbered}
 

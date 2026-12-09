@@ -1,0 +1,7 @@
+{
+  "molar_gas_constant": {
+    "value": 8.314462618,
+    "unit": "J/(mol K)",
+    "doi": "10.1103/RevModPhys.93.025010"
+  }
+}
