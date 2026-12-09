@@ -17,6 +17,7 @@ abstract: |
   Arrhenius equation with an illustrative activation energy, not from
   measurements.
 bibliography: references.json
+scipub-figure-manifest: figure-provenance.json
 format:
   scipub-pdf: default
   scipub-html: default
@@ -47,7 +48,8 @@ $$
 $$ {#eq-relative}
 
 @fig-arrhenius plots @eq-relative for an illustrative
-$E_a = 50$ kJ mol⁻¹ with $T_\mathrm{ref} = 25$ °C, and @tbl-relative lists
+activation energy of {{< val arrhenius.activation_energy >}} with
+a reference temperature of {{< val arrhenius.reference_temperature >}}, and @tbl-relative lists
 selected values.
 
 ![Rate relative to 25 °C from @eq-relative for an illustrative activation energy of 50 kJ mol⁻¹.](figures/arrhenius){#fig-arrhenius}
@@ -76,3 +78,5 @@ page (MathJax mhchem extension).
 
 ::: {#refs}
 :::
+
+{{< provenance >}}

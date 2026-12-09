@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 ## [Unreleased]
 
 ### Added
+- Generated provenance appendix with each rendered value's sources and sections, and each figure's files and optional run keys (T8).
 - Checks (T7): bare number with unit and hand-written citation warnings, with `[…]{.literal}` suppression; Unicode error for PDF (characters neither native to pdfLaTeX nor in the preamble table); unknown citation key error; all `scipub:` warnings listed in one summary block with a count.
 - Values file and `val` shortcode (T6): `_values.yml` with flat dotted keys, checked in Lua against `schema/values.schema.json`; `val` formats like `qty`/`num`; the render fails on a missing key, an invalid entry or a stale `file` source (SHA-1, CRLF-tolerant) and warns about unused entries.
 - SI quantity (`qty`) and number (`num`) shortcodes with `siunitx` macro mapping, unbreakable HTML narrow no-break spacing, comma thousands separators, and Imperial parenthetical conversions across length, mass, pressure, temperature and volume (T5).

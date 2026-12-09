@@ -1,0 +1,10 @@
+{
+  "figures": [
+    {
+      "figure_id": "arrhenius",
+      "pdf_path": "figures/arrhenius.pdf",
+      "svg_path": "figures/arrhenius.svg",
+      "run_keys": ["example.arrhenius.relative-rate"]
+    }
+  ]
+}

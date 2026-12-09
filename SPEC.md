@@ -182,6 +182,10 @@ Warnings are listed in one block at the end of the render log, with file and lin
 
 Generated, not hand-written. For each `val` used in the text it lists the key, the displayed value, the source kind and reference, and the section where it appears. For each figure it lists the files plus any run keys supplied in a per-figure `provenance:` attribute or a project figure manifest. In e2 that manifest is `reports/stage0_figure_manifests.json`. It replaces e2's current manual "source of the headline numbers" table.
 
+- Place the appendix with a standalone `{{< provenance >}}` shortcode, or append it with `scipub-provenance: true` in the front matter. An explicit placement takes precedence.
+- Values are listed in order of first use, with the sections of use and the optional note from `_values.yml`. Figures are listed in document order. Figure groups include the files and run keys of their panels.
+- The `provenance` figure attribute takes comma-separated run keys. `scipub-figure-manifest` names a JSON file relative to the paper. Entries in its `figures` array use `figure_id` (with an optional `fig-` prefix), `run_keys` and optional file fields ending in `_path`. The appendix lists matching entries for figures in the render and keeps the manifest's file paths as written.
+
 ## 10. Release flow (Zenodo)
 
 Zenodo's GitHub webhook integration archives only the repository snapshot; files attached to a GitHub release are **not** included (zenodo/zenodo#1235). So the paper cannot rely on the webhook alone.

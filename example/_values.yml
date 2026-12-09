@@ -1,0 +1,16 @@
+arrhenius.activation_energy:
+  value: 50
+  unit: kJ/mol
+  digits: 0
+  source:
+    kind: assumption
+    ref: figures/make_arrhenius.py#Ea
+  note: Illustrative activation energy used to generate the curve.
+arrhenius.reference_temperature:
+  value: 25
+  unit: "°C"
+  digits: 0
+  source:
+    kind: assumption
+    ref: figures/make_arrhenius.py#T_ref
+  note: Temperature used to normalise the relative rates.

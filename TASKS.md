@@ -83,7 +83,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T8 — Provenance appendix
 
 - **Depends:** T6
-- **Status:** todo
+- **Status:** doing (Codex/gpt-6.2-sol)
 - **Spec:** §9
 - **Do:** generated appendix listing each used value (key, displayed value, source kind, reference, section where used) and each figure (files plus `provenance:` attribute or a project-supplied manifest path); placement controlled by a `{{< provenance >}}` shortcode or a front-matter switch.
 - **Done when:** the example's appendix lists exactly the values and figures the text uses, in both formats; a figure with a manifest entry shows its run keys; golden output matches.

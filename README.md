@@ -77,6 +77,22 @@ YAML, as YAML libraries write by default. Flow style, anchors and duplicate keys
 are errors. The JSON Schema is
 `schema/values.schema.json`.
 
+## Provenance appendix
+
+Put `{{< provenance >}}` on its own line where the appendix should appear,
+or set `scipub-provenance: true` to append it to the paper. The appendix
+lists each rendered `val` once with its displayed value, source, reference
+and sections of use. Values in the title or abstract are listed as front
+matter. The appendix also lists the files for each figure in the paper.
+
+Attach run keys directly to a figure with
+`{#fig-example provenance="run-a, run-b"}`, or set `scipub-figure-manifest:`
+to a JSON file relative to the paper. Its `figures` array contains entries
+with a `figure_id`, a `run_keys` array and optional file fields like
+`pdf_path` and `svg_path`. The `figure_id` may include the `fig-` prefix.
+The appendix combines run keys from the attribute and manifest when both
+are present. [Example manifest](example/figure-provenance.json)
+
 ## Checks
 
 Every render checks the text (SPEC §8). Warnings do not stop the render; they

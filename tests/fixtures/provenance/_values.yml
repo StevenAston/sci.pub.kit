@@ -1,0 +1,14 @@
+model.depth:
+  value: 2.5
+  unit: km
+  digits: 1
+  source:
+    kind: run
+    ref: test.fixture-run
+  note: Test fixture value.
+unused.value:
+  value: 123
+  digits: 0
+  source:
+    kind: assumption
+    ref: unused.fixture-ref

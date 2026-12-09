@@ -411,7 +411,8 @@ so the rate at temperature \(T\) relative to a reference temperature
 }\end{equation}
 
 Figure~\ref{fig-arrhenius} plots Equation~\ref{eq-relative} for an
-illustrative \(E_a = 50\) kJ mol⁻¹ with \(T_\mathrm{ref} = 25\) °C, and
+illustrative activation energy of \qty{50}{\kilo\joule\per\mole} with a
+reference temperature of \qty{25}{\degreeCelsius}, and
 Table~\ref{tbl-relative} lists selected values.
 
 \begin{figure}
@@ -486,6 +487,42 @@ state, Geochimica Et Cosmochimica Acta 73 (2009) 5646--5657.
 https://doi.org/\href{https://doi.org/10.1016/j.gca.2009.06.035}{10.1016/j.gca.2009.06.035}.}
 
 \end{CSLReferences}
+
+\section*{Provenance}\label{scipub-provenance}
+\addcontentsline{toc}{section}{Provenance}
+
+\subsection*{Values}\label{scipub-provenance-values}
+\addcontentsline{toc}{subsection}{Values}
+
+\begin{description}
+\tightlist
+\item[\texttt{arrhenius.activation\_energy}]
+\textbf{Value:} \qty{50}{\kilo\joule\per\mole}\\
+\textbf{Source:} assumption\\
+\textbf{Reference:} \texttt{figures/make\_arrhenius.py\#Ea}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}\\
+\textbf{Note:} Illustrative activation energy used to generate the
+curve.
+\item[\texttt{arrhenius.reference\_temperature}]
+\textbf{Value:} \qty{25}{\degreeCelsius}\\
+\textbf{Source:} assumption\\
+\textbf{Reference:} \texttt{figures/make\_arrhenius.py\#T\_ref}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}\\
+\textbf{Note:} Temperature used to normalise the relative rates.
+\end{description}
+
+\subsection*{Figures}\label{scipub-provenance-figures}
+\addcontentsline{toc}{subsection}{Figures}
+
+\begin{description}
+\tightlist
+\item[\texttt{fig-arrhenius}]
+\textbf{Files:} \texttt{figures/arrhenius.pdf},
+\texttt{figures/arrhenius.svg}\\
+\textbf{Run keys:} \texttt{example.arrhenius.relative-rate}
+\end{description}
 
 
 

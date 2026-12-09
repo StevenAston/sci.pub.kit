@@ -5,10 +5,13 @@
 -- marked, removes the marker Spans, and warns about entries never used.
 
 local values = require("../lib/values")
+local provenance = require("../lib/provenance")
 
 local function Pandoc(doc)
   local used = {}
   local docname = pandoc.path.filename(quarto.doc.input_file)
+  local file = values.load(doc.meta)
+  doc = provenance.add_appendix(doc, file)
   doc = doc:walk({
     -- Quarto leaves shortcodes in maths unresolved, so the number would be
     -- missing from the output without any error.
@@ -28,7 +31,6 @@ local function Pandoc(doc)
     end,
   })
 
-  local file = values.load(doc.meta)
   if file then
     local unused = {}
     for key in pairs(file.entries) do

@@ -7,3 +7,6 @@ output_absent:
   - "cdn.jsdelivr.net/npm/mathjax"
   - "class=\"math inline\""
   - "class=\"math display\""
+  - "data-scipub-val"
+  - "data-scipub-provenance"
+  - "{{< provenance >}}"

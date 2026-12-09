@@ -1,6 +1,7 @@
 # Provenance only: generates arrhenius.pdf and arrhenius.svg for the example
 # paper. Not run by the build or the tests (AGENTS.md rule 1, ADR 0002).
 # Illustrative curve from the Arrhenius equation; no measured data.
+# Run key example.arrhenius.relative-rate in ../figure-provenance.json.
 import sys
 import numpy as np
 import matplotlib

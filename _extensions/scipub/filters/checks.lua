@@ -289,6 +289,9 @@ local function Pandoc(doc)
   -- reaching its content.
   doc.blocks:walk({
     traverse = "topdown",
+    Div = function(div)
+      if div.classes:includes("scipub-provenance") then return div, false end
+    end,
     Figure = omit_repeated_alt,
     Span = function(s)
       if s.classes:includes("literal") then return s, false end

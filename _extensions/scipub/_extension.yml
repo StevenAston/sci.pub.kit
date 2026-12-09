@@ -11,6 +11,7 @@ contributes:
         - shortcodes/qty.lua
         - shortcodes/num.lua
         - shortcodes/val.lua
+        - shortcodes/provenance.lua
       # Numeric citations by default (SPEC §2). Author-date alternative:
       #   csl: _extensions/scipub/csl/elsevier-harvard.csl
       csl: csl/elsevier-with-titles.csl

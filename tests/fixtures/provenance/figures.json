@@ -1,0 +1,16 @@
+{
+  "figures": [
+    {
+      "figure_id": "fig-group",
+      "run_keys": ["test.group-run", "test.manifest-run"]
+    },
+    {
+      "figure_id": "panel-b",
+      "run_keys": ["test.second-panel"]
+    },
+    {
+      "figure_id": "fig-absent",
+      "run_keys": ["test.absent-figure"]
+    }
+  ]
+}
