@@ -42,6 +42,37 @@ Compound units such as `50 kJ/mol`, `1000 kg/m3` and quoted `"J/(mol K)"` map
 to `siunitx` macros in PDF and unbreakable narrow no-break spaces in HTML.
 Both `qty` and `num` group integer thousands from four digits with commas.
 
+## Values from a values file
+
+Numbers computed by the project come from `_values.yml` beside the paper,
+written by the project's own script, and appear in the text through `val`:
+
+```markdown
+The volume gain is {{< val stage0.bof.gain >}}.
+```
+
+```yaml
+stage0.bof.gain:
+  value: 0.0123456        # full precision
+  unit: "%"               # optional; omit for a dimensionless value
+  digits: 2               # or sig: 3 (exactly one)
+  sign: always            # optional: print + on positive values
+  source:
+    kind: file            # run, registry, file or assumption
+    ref: reports/stage0_summary.csv#row=bof,col=gain
+    hash: 3f2a…           # file only: SHA-1 of the file, CRLF read as LF
+  note: Calibrated against run 12.
+```
+
+Keys are flat dotted names. `imp: <unit>` adds an Imperial conversion as in
+`qty`. A `file` path is relative to the repository root. Its hash is the SHA-1
+of the file with CRLF line endings converted to LF:
+`hashlib.sha1(data.replace(b"\r\n", b"\n")).hexdigest()` in Python. The
+render fails on a key the file lacks, an invalid entry or a stale `file`
+source. It warns about entries the text never uses. `scipub-values: <path>`
+in the metadata points at a values file elsewhere. The JSON Schema is
+`schema/values.schema.json`.
+
 ## Development
 
 ```

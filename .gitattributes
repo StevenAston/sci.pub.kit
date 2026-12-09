@@ -4,3 +4,7 @@
 # Binary files
 *.pdf binary
 *.png binary
+
+# Kept with CRLF line endings on every platform: the values fixture checks
+# that a CRLF checkout of a source file is not reported stale (T6).
+tests/fixtures/values/data/summary-crlf.csv -text

@@ -1,0 +1,5 @@
+formats: [scipub-pdf, scipub-html]
+absent: ["never used", "stale source"]
+output_absent:
+  - "quarto-shortcode"
+  - "data-scipub"

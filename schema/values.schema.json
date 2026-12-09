@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scipub values file (_values.yml)",
+  "description": "One entry per value used in the text (SPEC §6). Keys are flat dotted names such as stage0.bof.gain; the val shortcode looks them up. The scipub extension checks the same rules in Lua.",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"
+  },
+  "additionalProperties": { "$ref": "#/$defs/entry" },
+  "$defs": {
+    "number": {
+      "description": "A number, or a string holding a decimal or scientific literal.",
+      "anyOf": [
+        { "type": "number" },
+        { "type": "string", "pattern": "^[+-]?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$" }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "oneOf": [
+        { "required": ["digits"], "not": { "required": ["sig"] } },
+        { "required": ["sig"], "not": { "required": ["digits"] } }
+      ],
+      "dependentRequired": { "imp": ["unit"] },
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/number",
+          "description": "The number as computed, at full precision."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SI unit in the notation qty accepts (MPa, kg/m3, \"J/(mol K)\", %, °C). Omit for a dimensionless value."
+        },
+        "digits": {
+          "type": "integer",
+          "description": "Decimal places to display. Give digits or sig, not both."
+        },
+        "sig": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Significant figures to display. Give digits or sig, not both."
+        },
+        "sign": {
+          "const": "always",
+          "description": "Print + on positive values."
+        },
+        "imp": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Imperial unit for a parenthetical conversion, from the pairs qty accepts. Needs unit."
+        },
+        "source": { "$ref": "#/$defs/source" },
+        "note": {
+          "type": "string",
+          "description": "Plain text for the provenance appendix."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "enum": ["run", "registry", "file", "assumption"] },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Run key, registry path, or for kind file a path relative to the repository root (the nearest folder above the values file holding .git, else the values file's folder), optionally followed by #locator, e.g. reports/stage0.csv#row=bof,col=gain."
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{40}$",
+          "description": "For kind file: SHA-1 of the file's bytes with CRLF line endings converted to LF, taken when the values file was written. The raw-byte SHA-1 is also accepted."
+        }
+      },
+      "if": { "properties": { "kind": { "const": "file" } } },
+      "then": { "required": ["hash"] }
+    }
+  }
+}

@@ -1,0 +1,347 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  10pt]{article}
+\usepackage{xcolor}
+\usepackage[top=19mm,bottom=22mm,left=19mm,right=19mm,columnsep=7mm,headsep=5mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+% scipub preamble for pdfLaTeX (SPEC §7.1).
+% hyperref is loaded by Quarto's template; do not load it here.
+
+% Chemistry: mhchem version 4 (\ce). The pu shortcode includes latex/pu.tex.
+\usepackage[version=4]{mhchem}
+
+% Units and numbers: siunitx v3. Comma thousands separator from four digits,
+% full-stop decimal marker; a space before every unit, including % and °C.
+\usepackage{siunitx}
+\sisetup{
+  group-separator = {,},
+  group-minimum-digits = 4,
+  group-digits = integer,
+  output-decimal-marker = {.},
+  retain-explicit-plus = true,
+  uncertainty-mode = separate,
+}
+\DeclareSIUnit\degreeFahrenheit{\text{\textdegree F}}
+\DeclareSIUnit\inch{in}
+\DeclareSIUnit\foot{ft}
+\DeclareSIUnit\yard{yd}
+\DeclareSIUnit\mile{mi}
+\DeclareSIUnit\acre{acre}
+\DeclareSIUnit\ounce{oz}
+\DeclareSIUnit\pound{lb}
+\DeclareSIUnit\shortton{ton}
+\DeclareSIUnit\psi{psi}
+\DeclareSIUnit\ksi{ksi}
+\DeclareSIUnit\gallon{gal}
+\DeclareSIUnit\barrel{bbl}
+\DeclareSIUnit\btu{Btu}
+\DeclareSIUnit\atmosphere{atm}
+\DeclareSIUnit\darcy{D}
+\DeclareSIUnit\annum{a}
+\DeclareSIUnit\scipubyear{yr}
+\DeclareSIUnit\ppm{ppm}
+\DeclareSIUnit\ppb{ppb}
+
+% Unicode characters pdfLaTeX does not handle natively (tested with
+% TinyTeX 2026, T1 + lmodern). °, µ, ±, ×, ¹²³, dashes, þ ð æ are native.
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{₀}{\textsubscript{0}}
+\newunicodechar{₁}{\textsubscript{1}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{₃}{\textsubscript{3}}
+\newunicodechar{₄}{\textsubscript{4}}
+\newunicodechar{₅}{\textsubscript{5}}
+\newunicodechar{₆}{\textsubscript{6}}
+\newunicodechar{₇}{\textsubscript{7}}
+\newunicodechar{₈}{\textsubscript{8}}
+\newunicodechar{₉}{\textsubscript{9}}
+\newunicodechar{⁰}{\textsuperscript{0}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁶}{\textsuperscript{6}}
+\newunicodechar{⁷}{\textsuperscript{7}}
+\newunicodechar{⁸}{\textsuperscript{8}}
+\newunicodechar{⁹}{\textsuperscript{9}}
+\newunicodechar{⁺}{\textsuperscript{+}}
+\newunicodechar{⁻}{\textsuperscript{\ensuremath{-}}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{∼}{\ensuremath{\sim}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{∂}{\ensuremath{\partial}}
+\newunicodechar{∝}{\ensuremath{\propto}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{ν}{\ensuremath{\nu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+\newunicodechar{χ}{\ensuremath{\chi}}
+\newunicodechar{ψ}{\ensuremath{\psi}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{Γ}{\ensuremath{\Gamma}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{Θ}{\ensuremath{\Theta}}
+\newunicodechar{Λ}{\ensuremath{\Lambda}}
+\newunicodechar{Π}{\ensuremath{\Pi}}
+\newunicodechar{Σ}{\ensuremath{\Sigma}}
+\newunicodechar{Φ}{\ensuremath{\Phi}}
+\newunicodechar{Ψ}{\ensuremath{\Psi}}
+\newunicodechar{Ω}{\ensuremath{\Omega}}
+
+% ---------------------------------------------------------------------------
+% House style (T3b): after the AASTeX 6.31 two-column look, built on the
+% article class. Two columns are switched on in before-body.tex.
+
+% Links: muted blue, no boxes.
+\usepackage{xcolor}
+\definecolor{scipublink}{RGB}{51,87,158}
+\AtBeginDocument{\hypersetup{linkcolor=scipublink,
+  citecolor=scipublink, urlcolor=scipublink, filecolor=scipublink}}
+
+% ORCID icon after author names.
+\usepackage{orcidlink}
+
+% Headings: "1. INTRODUCTION" centred; "2.1. Turbulence" centred italic.
+\usepackage{titlesec}
+\titleformat{\section}{\centering\normalfont\normalsize}{\thesection.}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.6ex minus 0.3ex}{1.1ex plus 0.3ex}
+\titleformat{\subsection}{\centering\normalfont\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.8ex plus 0.5ex minus 0.3ex}{0.9ex plus 0.3ex}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\itshape}{\thesubsubsection.}{0.5em}{}[.]
+
+% Captions: "Figure 1." in bold, small type; table captions above tables.
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, labelsep=period, justification=justified}
+\captionsetup[table]{position=top}
+
+% Running heads: status line top left on page 1; page number top right after.
+\usepackage{fancyhdr}
+\renewcommand{\headrulewidth}{0pt}
+\makeatletter
+\fancypagestyle{scipubfirst}{\fancyhf{}%
+  \fancyhead[L]{\footnotesize\scshape\scipub@status}}
+\makeatother
+\fancypagestyle{scipub}{\fancyhf{}\fancyhead[R]{\small\thepage}}
+\pagestyle{scipub}
+
+% Full-width material inside two columns (the .wide div): strip environment.
+\usepackage{cuted}
+
+% Reference list: small type, narrow number column, ragged right (justified
+% text in a narrow column leaves large gaps around long DOIs and URLs).
+\usepackage{etoolbox}
+\AtBeginEnvironment{CSLReferences}{\small}
+\AtBeginDocument{%
+  \ifdefined\csllabelwidth\setlength{\csllabelwidth}{2.2em}\fi
+  \ifdefined\CSLRightInline
+    \renewcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\raggedright\strut#1\strut}}%
+  \fi}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Traced values},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Traced values}
+\author{}
+\date{December 9, 2026}
+\makeatletter
+\newcommand{\scipub@status}{Draft version December 9, 2026}
+\makeatother
+\begin{document}
+\makeatletter
+\newcommand{\scipub@frontmatter}{%
+  \begin{center}
+    {\large\bfseries Traced values\par}
+    \vspace{1.5ex}
+    {\small \par}
+    \vspace{1ex}
+    {\footnotesize\itshape }
+  \end{center}
+  \vspace{2ex}%
+}
+\twocolumn[\scipub@frontmatter]
+\makeatother
+\thispagestyle{scipubfirst}
+
+\section{\texorpdfstring{Volume gain of
+\qty{+12.3}{\percent}}{Volume gain of }}\label{sec-gain}
+
+The run gave a flow length of
+\qty{2.50}{\kilo\metre} (\qty{8200}{\foot}) at a pressure of
+\qty{25.0}{\mega\pascal}. The registry porosity is \num{0.123}, and the
+reservoir temperature is assumed to be
+\qty{85}{\degreeCelsius} (\qty{185}{\degreeFahrenheit}).
+
+
+
+
+\end{document}

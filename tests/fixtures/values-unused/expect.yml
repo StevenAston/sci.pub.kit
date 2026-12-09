@@ -1,0 +1,3 @@
+formats: [scipub-html]
+messages: ["scipub: doc.qmd: values: _values.yml: stage0.bof.loss: never used in the text"]
+absent: ["scipub: doc.qmd: values: _values.yml: stage0.bof.gain: never used in the text"]

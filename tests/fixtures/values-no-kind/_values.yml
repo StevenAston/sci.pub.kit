@@ -1,0 +1,7 @@
+stage0.bof.gain:
+  value: 12.3456
+  unit: "%"
+  digits: 1
+  source:
+    ref: "test-fixture/run-001"
+  note: "Test fixture value, not a measurement."

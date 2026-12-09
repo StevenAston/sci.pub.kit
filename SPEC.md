@@ -123,6 +123,11 @@ One entry per value used in the text. A dotted path names the entry (`stage0.bof
 | `source.hash` | for `file` | SHA-1 of the source file at generation time (change detection, not security; matches `pandoc.utils.sha1`) |
 | `note` | no | Free text for the provenance appendix |
 
+- **Keys** are flat: each top-level key is the full dotted name (`stage0.bof.gain_uncal:`), not a nested mapping.
+- **Location:** `_values.yml` beside the document, or the path in `scipub-values:` (metadata or `_quarto.yml`), relative to the document.
+- **`file` refs** are `path#locator`. The path is relative to the repository root, the nearest folder above the values file that holds `.git`, or to the values file's folder when there is none. The locator after `#` is free text for readers and the appendix.
+- **Hash rule:** `source.hash` is the SHA-1 of the file's bytes with CRLF converted to LF (Python: `hashlib.sha1(data.replace(b"\r\n", b"\n"))`). The raw-byte SHA-1 is also accepted, so neither a Windows checkout nor a generator that skips the conversion reports a false stale.
+- Strings are read as Quarto reads front matter. Text that CommonMark would turn into markup (backticks, links, raw HTML, a leading `- ` or `#`) is an error, and YAML anchors and aliases are not supported. `*` and `_` are safe.
 - The schema is published as JSON Schema so any language can produce and check the file.
 - `assumption` mirrors e2's registry rule: unsourced values are allowed but labelled as such in the appendix.
 - The render fails if the text calls `val` for a key that is missing, or if a `file` source's current hash no longer matches (stale values). It warns about entries the text never uses.
