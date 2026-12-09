@@ -2,3 +2,8 @@
 dir: ../../../example
 doc: paper.qmd
 formats: [scipub-pdf, scipub-html]
+# ADR 0003: no MathJax script and no raw TeX maths left in the HTML.
+output_absent:
+  - "cdn.jsdelivr.net/npm/mathjax"
+  - "class=\"math inline\""
+  - "class=\"math display\""

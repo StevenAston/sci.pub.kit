@@ -31,3 +31,6 @@ example/paper.tex
 
 /.quarto/
 **/*.quarto_ipynb
+
+# MathJax for offline HTML maths (ADR 0003): installed by pixi run scipub-math-setup
+_extensions/scipub/node/node_modules/

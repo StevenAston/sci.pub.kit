@@ -10,3 +10,4 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 - Test harness (ADR 0002): Lua golden-file runner (`pixi run test`, `pixi run test-update`), Lua syntax lint, smoke and self-test fixtures (T2).
 - `scipub-pdf` and `scipub-html` formats: pdfLaTeX preamble (mhchem, siunitx, Unicode table), numeric and author–date CSL styles (Elsevier, CC BY-SA 3.0), example paper, example and author-date fixtures (T3).
 - House style for `scipub-pdf` after the AASTeX two-column look: title block, running header with `status:`, centred headings, caption style, blue links, reference list; `two-column: false`; `.wide` and `fig-env="figure*"` for full-width material (T3b).
+- Offline HTML maths (ADR 0003): formulas become inline SVG at build time with MathJax 4 under Node; `pixi run scipub-math-setup`; `scipub-html-math: cdn` opt-out (T3c).

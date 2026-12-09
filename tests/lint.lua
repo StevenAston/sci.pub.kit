@@ -10,7 +10,9 @@ local function walk(dir)
   if not ok then return end
   for _, name in ipairs(entries) do
     local p = path.join({ dir, name })
-    if name:match("%.lua$") then
+    if name == "node_modules" then
+      -- third-party JavaScript (ADR 0003): not ours to lint
+    elseif name:match("%.lua$") then
       checked = checked + 1
       local _, err = loadfile(p)
       if err then errors[#errors + 1] = err end

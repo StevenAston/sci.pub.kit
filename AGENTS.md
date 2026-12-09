@@ -13,6 +13,7 @@ Kept accurate by every task.
 - Quarto version check: `pixi run quarto-version`
 - TinyTeX (once per machine): `pixi run quarto install tinytex`. CI pins the release in `TINYTEX_VERSION` (ADR 0001).
 - Extra LaTeX packages: list them in `tex-packages.txt`, one per line, no comments, then `pixi run tex-deps` (locally once after installing TinyTeX, and in CI). Tests run with `latex-auto-install: false`, so a package missing from the list fails the PDF test.
+- MathJax for offline HTML maths (once per checkout, ADR 0003): `pixi run scipub-math-setup` (`npm ci` into `_extensions/scipub/node/node_modules`, gitignored). Without it, HTML renders fail with a `scipub:` error.
 - Render the example: `pixi run example` (output in `example/_output/`, ignored). The repository root is a Quarto project (`_quarto.yml`) only so the example finds `_extensions/`.
 - Test: `pixi run test` (golden-file runner, ADR 0002); `pixi run test-update` rewrites golden files: review every golden change in the pull request.
 - Lint: `pixi run lint` (Lua syntax check only).
@@ -36,7 +37,7 @@ Kept accurate by every task.
 
 ## Mandatory rules
 
-1. **No Python, R or Node in `_extensions/`.** The extension must run with Quarto alone (SPEC §11); T3c/ADR 0003 may amend this for the HTML maths step only. Python is fine outside `_extensions/` for development and provenance scripts (ADR 0002). Reason: projects install the kit with `quarto add` and nothing else.
+1. **No Python, R or Node in `_extensions/`**, except the Node script and lock files in `_extensions/scipub/node/` for offline HTML maths (ADR 0003), which run only through `filters/htmlmath.lua`. PDF output must need nothing but Quarto and TeX. Python is fine outside `_extensions/` for development and provenance scripts (ADR 0002). Reason: projects install the kit with `quarto add` and nothing else.
 2. **pdfLaTeX only** for PDF output. Never switch the engine to XeLaTeX or LuaLaTeX to get past a Unicode error; map the character in the preamble table or route it through a shortcode. Reason: arXiv compatibility (SPEC §2).
 3. **Never publish on Zenodo.** Workflows create **drafts** only, and only on the Zenodo Sandbox until Steve says otherwise. A published DOI cannot be withdrawn.
 4. **Never handle credentials.** Zenodo tokens live in GitHub Actions secrets that Steve creates. Do not ask for, print, log or commit a token.
