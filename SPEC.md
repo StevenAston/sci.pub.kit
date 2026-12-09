@@ -209,6 +209,8 @@ The paper record's metadata links to the code record (`isSupplementedBy`) and th
 
 Step 3 uses an existing, maintained upload action or a short `curl` script in the workflow, not Lua or Python in the kit. First run goes to the **Zenodo Sandbox** (sandbox.zenodo.org).
 
+Implementation (T10, ADR 0004): `.github/workflows/zenodo-deposit.yml`, a reusable workflow with a `curl` and `jq` script on Zenodo's InvenioRDM API. `zenodo.yml` sits beside the paper. A draft can only be versioned once a version is published, so until then each tag makes a separate draft; after the first publication, `record: <id>` in `zenodo.yml` makes later tags new-version drafts of that record. The host is fixed to the Sandbox and the script refuses any publish call; Zenodo does not enforce token scopes, so a scope-limited token is not relied on.
+
 ## 11. Dependencies and environment
 
 - **Quarto** through pixi (conda-forge). Not yet verified that the conda-forge package exists for `win-64` and `linux-64`; checking that is the first task.

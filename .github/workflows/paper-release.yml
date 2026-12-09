@@ -1,0 +1,20 @@
+# Deposits the example paper as a Zenodo SANDBOX draft when a paper-v* tag is
+# pushed (T10, ADR 0004). Needs the ZENODO_SANDBOX_TOKEN repository secret.
+name: Paper release (example)
+
+on:
+  push:
+    tags: ["paper-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  deposit:
+    uses: ./.github/workflows/zenodo-deposit.yml
+    with:
+      paper-dir: example
+      tex-packages: tex-packages.txt
+      source-files: registry.json
+    secrets:
+      zenodo-token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}

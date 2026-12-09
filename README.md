@@ -161,6 +161,42 @@ are listed together in one block after the filters run, before LaTeX starts:
 - Missing `val` key, stale `file` source and unused values: see above.
   Unknown Imperial pair: see `qty`.
 
+## Zenodo release
+
+A `paper-v*` tag can render the paper and create a **draft** on the Zenodo
+Sandbox, with the PDF as the first file and the HTML page and a source
+archive attached (ADR 0004). The workflow never publishes: review the draft
+on sandbox.zenodo.org and publish it there yourself.
+
+1. Create a personal access token on sandbox.zenodo.org and store it as the
+   repository secret `ZENODO_SANDBOX_TOKEN`.
+2. Put a `zenodo.yml` beside the paper (see [example/zenodo.yml](example/zenodo.yml)):
+   title, description, creators with ORCID and affiliation, licence,
+   keywords and related identifiers.
+3. Call the reusable workflow from `.github/workflows/paper-release.yml`:
+
+```yaml
+on:
+  push:
+    tags: ["paper-v*"]
+jobs:
+  deposit:
+    uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
+    with:
+      paper-dir: paper
+      tex-packages: tex-packages.txt   # optional
+    secrets:
+      zenodo-token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+```
+
+4. Tag and push: `git tag paper-v0.1.0 && git push origin paper-v0.1.0`.
+   The job summary links to the draft.
+
+The version comes from the tag. Until a version is published, each tag makes
+a separate draft. After you publish the first one, add its record id to
+`zenodo.yml` as `record: <id>`, and later tags make new-version drafts of it.
+The project needs a pixi environment with Quarto (and Node.js for HTML).
+
 ## Development
 
 ```

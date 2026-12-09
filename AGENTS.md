@@ -16,6 +16,7 @@ Kept accurate by every task.
 - MathJax for offline HTML maths (once per checkout, ADR 0003): `pixi run scipub-math-setup` (`npm ci` into `_extensions/scipub/node/node_modules`, gitignored). Without it, HTML renders fail with a `scipub:` error.
 - Render the example: `pixi run example` (output in `example/_output/`, ignored). The repository root is a Quarto project (`_quarto.yml`) only so the example finds `_extensions/`.
 - Test: `pixi run test` (unit tests for the values-file YAML reader in `tests/yaml_subset.lua`, then the golden-file runner, ADR 0002); `pixi run test-update` rewrites golden files: review every golden change in the pull request.
+- Zenodo deposit script, offline: `pixi run test-zenodo` (needs bash, curl and jq; on Windows set `SCIPUB_BASH` to Git Bash). It never contacts Zenodo (ADR 0004).
 - Lint: `pixi run lint` (Lua syntax check only).
 
 ## Workflow
