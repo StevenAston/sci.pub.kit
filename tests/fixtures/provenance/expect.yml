@@ -1,0 +1,3 @@
+formats: [scipub-pdf, scipub-html]
+messages: ["unused.value: never used in the text"]
+output_absent: ["unused.fixture-ref", "test.absent-figure", "data-scipub-val", "data-scipub-provenance"]

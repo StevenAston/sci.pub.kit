@@ -1,0 +1,30 @@
+---
+title: Provenance appendix placement
+date: 2026-12-09
+scipub-provenance: true
+scipub-figure-manifest: figures.json
+format:
+  scipub-pdf: default
+  scipub-html: default
+---
+
+The starting value is {{< val model.depth >}}.
+
+## First section
+
+The model again uses {{< val model.depth >}} and repeats {{< val model.depth >}}.
+
+![An unlabelled figure.](marker.png){provenance="test.inline-run,test.second-run"}
+
+::: {#fig-group layout-ncol=2 provenance="test.group-run"}
+![First panel.](marker.png){#fig-panel-a provenance="test.first-panel"}
+
+![Second panel.](marker.png){#fig-panel-b}
+
+A grouped figure.
+:::
+
+## Second section
+
+An inline image ![marker](marker.png) is part of this sentence.
+The depth still reads {{< val model.depth >}}.

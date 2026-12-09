@@ -169,9 +169,22 @@ One entry per value used in the text. A dotted path names the entry (`stage0.bof
 
 Warnings are listed in one block at the end of the render log, with file and line where Quarto exposes them.
 
+- **Where the block appears:** the summary filter runs last among the Lua filters, so the block comes after Quarto's and Pandoc's filter output but before citeproc's own messages and the LaTeX run; nothing inside the extension runs later. Quarto exposes no source lines to filters, so messages name the file and quote the text.
+- **Errors stop the render before the summary,** so warnings collected up to that point are not printed.
+- **Bare number with unit:** a number, then a space (ordinary, no-break, narrow no-break or thin) and a symbol `qty` accepts. Symbols that are also words or labels (`a`, `d`, `l`, `in`, `pm`, `A`, `C`, `D`, `F`, `H`, `S`, `T`) are not reported. Without a space, only `%` and `°` units count. Digits inside words and formulas (H2O, v1.2) are skipped. Text inside maths, code, citations, shortcode output and `.literal` spans is not checked.
+- **Hand-written citation:** parenthetical author–year ("(Smith et al., 2016)", "(Smith and Jones 2016; Lee, 2018)", "(see Smith, 2016a, p. 4)") and narrative forms with "et al.", "and" or "&" ("Smith et al. (2016)"). A single surname before a parenthesised year is not reported, since place names look the same. Months, "Figure", "Table" and similar labels before a year are not authors.
+- **Unicode in body:** applies to text, headings, inline code and code blocks; maths is left to LaTeX. The allowed set is the `\newunicodechar` table, read from `latex/preamble.tex` at render time, plus the characters pdfLaTeX typesets natively with T1 fontenc and lmodern, measured with TinyTeX through Pandoc's LaTeX writer (fixture `checks-unicode-allowed` compiles all of them). Since Unicode subscript digits are in the table, CO₂ typed in body text passes this check (§5's "trigger the Unicode check" is not implemented); write chemistry with `ce` anyway. The title, abstract and bibliography are not checked.
+- The bare-number diagnostic keeps signs and `e` or `E` exponents. The citation heuristic recognises common surname particles such as “van” and “de”. Each implicit figure caption is checked once.
+- The Unicode check accounts for the house style's uppercase section headings and for zero-width and narrow no-break spaces in fenced code.
+- **Unknown citation key:** citation keys in the body and metadata are compared with the entries `pandoc.utils.references` reads from `bibliography` and `references`. The `nocite: '@*'` wildcard is allowed. All unknown keys are reported in one error.
+
 ## 9. Provenance appendix
 
 Generated, not hand-written. For each `val` used in the text it lists the key, the displayed value, the source kind and reference, and the section where it appears. For each figure it lists the files plus any run keys supplied in a per-figure `provenance:` attribute or a project figure manifest. In e2 that manifest is `reports/stage0_figure_manifests.json`. It replaces e2's current manual "source of the headline numbers" table.
+
+- Place the appendix with a standalone `{{< provenance >}}` shortcode, or append it with `scipub-provenance: true` in the front matter. An explicit placement takes precedence.
+- Values are listed in order of first use, with the sections of use and the optional note from `_values.yml`. Figures are listed in document order. Figure groups include the files and run keys of their panels.
+- The `provenance` figure attribute takes comma-separated run keys. `scipub-figure-manifest` names a JSON file relative to the paper. Entries in its `figures` array use `figure_id` (with an optional `fig-` prefix), `run_keys` and optional file fields ending in `_path`. The appendix lists matching entries for figures in the render and keeps the manifest's file paths as written.
 
 ## 10. Release flow (Zenodo)
 

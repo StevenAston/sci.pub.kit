@@ -75,7 +75,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T7 — Checks and warning summary
 
 - **Depends:** T4, T5, T6
-- **Status:** todo
+- **Status:** done — render checks and one warning summary, with 29 render fixtures and 48 YAML checks. CI green on Windows and Ubuntu at `90037b9`.
 - **Spec:** §8
 - **Do:** filters for the bare-number-with-unit warning (with `[…]{.literal}` suppression), hand-written citation warning, Unicode-in-body error for PDF, unknown citation key error; a single summary block of all `scipub:` warnings at the end of the render log.
 - **Done when:** every row of SPEC §8 has a fixture that triggers it at the stated level and one that shows it suppressed or absent; a clean fixture produces no warnings.
@@ -83,7 +83,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T8 — Provenance appendix
 
 - **Depends:** T6
-- **Status:** todo
+- **Status:** done — generated value and figure appendix in PDF and HTML, with shortcode and front-matter placement, manifest run keys and grouped figures; CI green on Windows and Ubuntu at `9ce6774`.
 - **Spec:** §9
 - **Do:** generated appendix listing each used value (key, displayed value, source kind, reference, section where used) and each figure (files plus `provenance:` attribute or a project-supplied manifest path); placement controlled by a `{{< provenance >}}` shortcode or a front-matter switch.
 - **Done when:** the example's appendix lists exactly the values and figures the text uses, in both formats; a figure with a manifest entry shows its run keys; golden output matches.
@@ -91,7 +91,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T9 — Complete example paper and README — CHECKPOINT 2
 
 - **Depends:** T7, T8
-- **Status:** todo
+- **Status:** review — example covers every shortcode and all four value source kinds. Windows and Ubuntu CI passed at `356428b`. Steve to review the rendered PDF and HTML in checkpoint PR #5.
 - **Spec:** §14
 - **Do:** extend `example/` so it uses every shortcode, at least one `val` of each source kind, a citation in both bracketed and narrative form, a figure, a table and an equation with `\ce{}`; README covering installation into a project with `quarto add`, the values-file format, and the checks, in under one page plus reference sections.
 - **Done when:** SPEC §14 done conditions 1, 2, 4, 5 and 6 hold on both CI platforms; Steve has read the rendered example PDF and HTML.
@@ -117,3 +117,6 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 - Journal LaTeX classes (Elsevier, AGU) as additional formats.
 - Plain-text copies of headings and the title that contain `qty`, `num` or `val`: PDF bookmarks (`\texorpdfstring` gets an empty second argument), `pdftitle` and the HTML `<title>` lose the number (T5 behaviour, found in the T6 review). Emit a plain-text form alongside the raw output.
 - Unused-values warning ignores conditional content: a `val` used only inside `.content-visible when-format="html"` is reported as never used in the PDF render, because Quarto removes that content before the check runs (T6 review). A warning only, as SPEC §8 sets it.
+- Unicode check outside the body: the title, abstract and bibliography entries are not checked, so a character pdfLaTeX cannot typeset there still fails with a raw LaTeX error (citeproc runs after every Lua filter; T7). `pandoc.utils.references` could supply the bibliography strings.
+- Project-added Unicode mappings: a project that adds its own `\newunicodechar` through `include-in-header` still gets the Unicode error, because the check reads only the kit's preamble table (T7). A metadata list of extra allowed characters would fix it.
+- Extend the hand-written citation heuristic to cover attribution phrases in captions, longer author lists, and narrative citations with locators or multiple years.

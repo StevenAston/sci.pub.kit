@@ -1,0 +1,17 @@
+---
+title: "Warning summary"
+date: 2026-12-09
+bibliography: references.json
+format:
+  scipub-html: default
+---
+
+The seal held 25 MPa (Gislason and Oelkers, 2003), and the gain was
+{{< val stage0.used >}}.
+
+![Unlabelled figure at 6 km (Saldi et al., 2009).](figures/marker.svg)
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

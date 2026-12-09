@@ -1,0 +1,23 @@
+---
+title: "Hand-written citations"
+date: 2026-12-09
+bibliography: references.json
+format:
+  scipub-html: default
+---
+
+Basaltic glass dissolves faster when warm (Gislason and Oelkers, 2003).
+Saldi et al. (2009) measured magnesite growth, and both rates feed models
+(Saldi et al., 2009; Parkhurst & Appelo 2013).
+
+The water-retention model is often cited as (van Genuchten, 1980) or
+(Van Genuchten 1980). See also van Genuchten and Nielsen (1985).
+
+Cited through the bibliography, PHREEQC [@parkhurst2013] and Gislason and
+Oelkers [-@gislason2003] raise nothing. Dates and labels such as (June 2020),
+(Table 2, 2016) and (see Section 3) are not citations.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

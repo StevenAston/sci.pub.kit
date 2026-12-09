@@ -1,8 +1,40 @@
 # sci.pub.kit
 
-A Quarto extension (`scipub`) for scientific papers: pdfLaTeX PDF and HTML output, chemistry (`mhchem`) and SI-unit (`siunitx`) shortcodes, numbers traced to their source through a values file, a generated provenance appendix, and a Zenodo deposit workflow.
+The `scipub` Quarto extension builds scientific papers as pdfLaTeX PDFs and
+HTML pages. It adds chemistry and SI-unit shortcodes, traced values, and a
+generated provenance appendix.
 
-**Status:** under construction. The example renders to PDF and HTML. See `SPEC.md` for the design and `TASKS.md` for progress.
+## Install and render
+
+Use Quarto 1.11.x. For PDF, install TinyTeX once with
+`quarto install tinytex`, then run `pixi run tex-deps` from the kit checkout
+to install the packages in [tex-packages.txt](tex-packages.txt). For offline
+HTML maths, have Node.js and npm available. The kit's Pixi environment
+includes Node.js 26.
+
+From your paper project, use Git and Quarto to install a copy of the extension.
+These commands assume a sibling checkout named `sci.pub.kit`.
+
+```sh
+git -C ../sci.pub.kit archive --format=zip -o ../scipub.zip HEAD _extensions/scipub
+quarto add ../scipub.zip
+npm ci --prefix _extensions/scipub/node --no-audit --no-fund
+```
+
+Run the npm step once per installation for HTML. Select the formats you need
+in your project's `_quarto.yml`.
+
+```yaml
+format:
+  scipub-pdf: default
+  scipub-html: default
+```
+
+Run `quarto render paper.qmd`. To put styles and figures in a single HTML
+file, set `embed-resources: true` under `scipub-html`. Commit the installed
+extension and add `_extensions/scipub/node/node_modules/` to `.gitignore`. See the
+[example paper](example/paper.qmd) for a complete document and the sections
+below for the shortcodes, values file and checks.
 
 ## Chemistry in a paper
 
@@ -48,24 +80,28 @@ Numbers computed by the project come from `_values.yml` beside the paper,
 written by the project's own script, and appear in the text through `val`:
 
 ```markdown
-The volume gain is {{< val stage0.bof.gain >}}.
+The illustrative activation energy is {{< val arrhenius.activation_energy >}}.
 ```
 
 ```yaml
-stage0.bof.gain:
-  value: 0.0123456        # full precision
-  unit: "%"               # optional; omit for a dimensionless value
-  digits: 2               # or sig: 3 (exactly one)
-  sign: always            # optional: print + on positive values
+arrhenius.activation_energy:
+  value: 50
+  unit: kJ/mol
+  digits: 0
   source:
-    kind: file            # run, registry, file or assumption
-    ref: reports/stage0_summary.csv#row=bof,col=gain
-    hash: 3f2a…           # file only: SHA-1 of the file, CRLF read as LF
-  note: Calibrated against run 12.
+    kind: assumption
+    ref: figures/make_arrhenius.py#Ea
+  note: Illustrative activation energy used to generate the curve.
 ```
 
-Keys are flat dotted names. `imp: <unit>` adds an Imperial conversion as in
-`qty`. A `file` path is relative to the values file's folder, or to
+Keys are flat dotted names. Store the computed value at full precision and
+set exactly one of `digits` (decimal places) and `sig` (significant figures).
+Omit `unit` for dimensionless values. Add `sign: always` to show a plus sign
+on positive values, or `imp: <unit>` for an Imperial conversion.
+Each source has a `kind` (`run`, `registry`, `file` or `assumption`) and
+a `ref`. See [the example values file](example/_values.yml) for all four kinds.
+
+A `file` path is relative to the values file's folder, or to
 `scipub-values-root: ..` (relative to the paper) for a repository root above
 `paper/`. Its hash is the SHA-1
 of the file with CRLF line endings converted to LF:
@@ -75,7 +111,55 @@ source. It warns about entries the text never uses. `scipub-values: <path>`
 in the metadata points at a values file elsewhere. The file must be block-style
 YAML, as YAML libraries write by default. Flow style, anchors and duplicate keys
 are errors. The JSON Schema is
-`schema/values.schema.json`.
+[`schema/values.schema.json`](schema/values.schema.json).
+
+## Provenance appendix
+
+Put `{{< provenance >}}` on its own line where the appendix should appear,
+or set `scipub-provenance: true` to append it to the paper. The appendix
+lists each rendered `val` once with its displayed value, source, reference
+and sections of use. Values in the title or abstract are listed as front
+matter. The appendix also lists the files for each figure in the paper.
+
+Attach run keys directly to a figure with
+`{#fig-example provenance="run-a, run-b"}`, or set `scipub-figure-manifest:`
+to a JSON file relative to the paper. Its `figures` array contains entries
+with a `figure_id`, a `run_keys` array and optional file fields like
+`pdf_path` and `svg_path`. The `figure_id` may include the `fig-` prefix.
+The appendix combines run keys from the attribute and manifest when both
+are present. [Example manifest](example/figure-provenance.json)
+
+## Checks
+
+Every render checks the text (SPEC §8). Warnings do not stop the render; they
+are listed together in one block after the filters run, before LaTeX starts:
+
+```
+(W) scipub: 2 warnings in paper.qmd:
+  scipub: paper.qmd: bare number with unit: 25 MPa; use qty or val, or mark it [25 MPa]{.literal}
+  scipub: paper.qmd: hand-written citation: (Gislason and Oelkers, 2003); cite with [@key] from the bibliography
+```
+
+- **Bare number with unit** (warning): a number followed by a unit that `qty`
+  accepts, outside `qty` and `val`. The message includes any sign and
+  scientific exponent written with `e` or `E`. Units that are also words or labels
+  (`a`, `d`, `l`, `in`, `pm`, and `A`, `C`, `D`, `F`, `H`, `S`, `T`) are not
+  reported, and without a space only `%` and `°` units count. Keep one
+  instance as typed with `[25 MPa]{.literal}`.
+- **Hand-written citation** (warning): "(Smith et al., 2016)", "(Smith and
+  Jones 2016; Lee, 2018)", "Smith et al. (2016)", "Smith and Jones (2016)".
+  A single surname before a year in parentheses, "Smith (2016)", is not
+  reported, since place names look the same. `.literal` suppresses this too.
+- **Unicode** (error, PDF only): a character in text or code that pdfLaTeX
+  cannot typeset, that is, neither native to pdfLaTeX (accented Latin letters,
+  °, µ, ±, ×, dashes, quotes) nor in the preamble table (common Greek letters, subscript and
+  superscript digits, ≈, ≤, ≥ and others). The check accounts for the uppercase
+  section style and for the spaces that pdfLaTeX cannot typeset in fenced code.
+  Maths is left to LaTeX.
+- **Unknown citation key** (error): a `[@key]` missing from the bibliography,
+  including citations in the abstract and other metadata.
+- Missing `val` key, stale `file` source and unused values: see above.
+  Unknown Imperial pair: see `qty`.
 
 ## Development
 

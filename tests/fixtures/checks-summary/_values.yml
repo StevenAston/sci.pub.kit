@@ -1,0 +1,16 @@
+stage0.used:
+  value: 12.3456
+  unit: "%"
+  digits: 1
+  source:
+    kind: assumption
+    ref: "test-fixture/assumption/used"
+  note: "Test fixture value, not a measurement."
+
+stage0.unused:
+  value: 0.4321
+  digits: 2
+  source:
+    kind: assumption
+    ref: "test-fixture/assumption/unused"
+  note: "Test fixture value, not a measurement."

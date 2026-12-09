@@ -326,6 +326,60 @@
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
 \makeatother
+% Physical units in mhchem notation, using the kit's existing siunitx setup.
+\ExplSyntaxOn
+\seq_new:N \l__scipub_pu_parts_seq
+\seq_new:N \l__scipub_pu_fraction_seq
+\tl_new:N \l__scipub_pu_unit_tl
+
+% mhchem distinguishes 1.2e3 (centred dot) and 1.2E3 (times sign).
+\cs_new_protected:Npn \__scipub_pu_number:n #1
+  {
+    \tl_if_in:nnTF {#1} {e}
+      { \num[exponent-product = \cdot]{#1} }
+      { \num{#1} }
+  }
+
+% A suffix is a power (mm2, mol-1). Spaces and stars denote unit products.
+\cs_new_protected:Npn \__scipub_pu_product:n #1
+  {
+    \tl_set:Nn \l__scipub_pu_unit_tl {#1}
+    \tl_trim_spaces:N \l__scipub_pu_unit_tl
+    \regex_replace_all:nnN { ([a-zA-Z]) ([+\-]? \d+) }
+      { \1 \c{sp} \cB\{ \2 \cE\} } \l__scipub_pu_unit_tl
+    \regex_replace_all:nnN { \s* \* \s* } { \c{cdot} } \l__scipub_pu_unit_tl
+    \regex_replace_all:nnN { \s+ } { \c{,} } \l__scipub_pu_unit_tl
+    \mathrm { \l__scipub_pu_unit_tl }
+  }
+
+\cs_new_protected:Npn \__scipub_pu_units:n #1
+  {
+    \seq_set_split:Nnn \l__scipub_pu_fraction_seq {//} {#1}
+    \int_compare:nNnTF { \seq_count:N \l__scipub_pu_fraction_seq } = {2}
+      {
+        \frac
+          { \exp_args:Ne \__scipub_pu_product:n { \seq_item:Nn \l__scipub_pu_fraction_seq {1} } }
+          { \exp_args:Ne \__scipub_pu_product:n { \seq_item:Nn \l__scipub_pu_fraction_seq {2} } }
+      }
+      { \__scipub_pu_product:n {#1} }
+  }
+
+\ProvideDocumentCommand \pu {m}
+  {
+    \ensuremath {
+      \regex_extract_once:nnNTF
+        { \A ([+\-]? (?: \d+ (?: [.,]\d* )? | [.,]\d+ ) (?: [eE][+\-]?\d+ )?) \s* (.*) \Z }
+        {#1} \l__scipub_pu_parts_seq
+        {
+          \exp_args:Ne \__scipub_pu_number:n { \seq_item:Nn \l__scipub_pu_parts_seq {2} }
+          \tl_set:Ne \l__scipub_pu_unit_tl { \seq_item:Nn \l__scipub_pu_parts_seq {3} }
+          \tl_if_empty:NF \l__scipub_pu_unit_tl
+            { \, \exp_args:NV \__scipub_pu_units:n \l__scipub_pu_unit_tl }
+        }
+        { \__scipub_pu_units:n {#1} }
+    }
+  }
+\ExplSyntaxOff
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -369,11 +423,10 @@ researcher, Welland, Ontario, Canada\par
   \begin{center}\small ABSTRACT\end{center}
   \vspace{-1ex}
   \begin{list}{}{\setlength{\leftmargin}{0.08\textwidth}\setlength{\rightmargin}{0.08\textwidth}}
-    \item[]\small A short document that exercises the scipub formats: a
-citation in bracketed and narrative form, a figure supplied as PDF and
-SVG, a table, and a display equation written with mhchem. Its numbers
-come from the Arrhenius equation with an illustrative activation energy,
-not from measurements.
+    \item[]\small This example uses the Arrhenius equation to show how
+an illustrative dissolution rate varies with temperature. A figure and
+table give the model results, and a provenance appendix traces the
+values to their sources.
   \end{list}
   \begin{list}{}{\setlength{\leftmargin}{0.08\textwidth}\setlength{\rightmargin}{0.08\textwidth}}
     \item[]\small\textit{Keywords:} Quarto --- mhchem --- reaction
@@ -411,36 +464,48 @@ so the rate at temperature \(T\) relative to a reference temperature
 }\end{equation}
 
 Figure~\ref{fig-arrhenius} plots Equation~\ref{eq-relative} for an
-illustrative \(E_a = 50\) kJ mol⁻¹ with \(T_\mathrm{ref} = 25\) °C, and
-Table~\ref{tbl-relative} lists selected values.
+illustrative activation energy of \qty{50}{\kilo\joule\per\mole} with a
+reference temperature of \qty{25}{\degreeCelsius}. The calculation uses
+the molar gas constant \qty{8.314463}{\joule\per\mole\per\kelvin} from
+the 2018 CODATA adjustment {[}\citeproc{ref-tiesinga2021}{4}{]}. The
+curve samples \num{226} temperatures at \(\pu{1 K}\) intervals. At
+\qty{100}{\degreeCelsius} (\qty{212}{\degreeFahrenheit}), the rate is
+about \num{58} times the reference rate. Table~\ref{tbl-relative} shows
+selected model results.
 
 \begin{figure}
 
 \centering{
 
-\pandocbounded{\includegraphics[keepaspectratio]{figures/arrhenius.pdf}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={The relative rate rises with temperature on a logarithmic scale.}]{figures/arrhenius.pdf}}
 
 }
 
-\caption{\label{fig-arrhenius}Rate relative to 25 °C from
-Equation~\ref{eq-relative} for an illustrative activation energy of 50
-kJ mol⁻¹.}
+\caption{\label{fig-arrhenius}Relative rate from
+Equation~\ref{eq-relative} for an illustrative activation energy of
+\qty{50}{\kilo\joule\per\mole}.}
 
 \end{figure}%
 
 \begin{table}[tbp]
 \centering\small
-\caption{Relative rates from Equation~\ref{eq-relative} with
-\(E_a = 50\) kJ mol⁻¹.}\label{tbl-relative}
-\begin{tabular}{@{}rr@{}}
+\caption{Relative rates from Equation~\ref{eq-relative}, normalised to
+\qty{25}{\degreeCelsius}.}\label{tbl-relative}
+\begin{tabular}{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4386}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5614}}@{}}
 \toprule\noalign{}
-Temperature (°C) & Rate relative to 25 °C \\
+\begin{minipage}[b]{\linewidth}\raggedleft
+Temperature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rate relative to the reference
+\end{minipage} \\
 \midrule\noalign{}
 
-100 & 58 \\
-150 & 387 \\
-200 & 1,737 \\
-250 & 5,853 \\
+\qty{100}{\degreeCelsius} & \num{58} \\
+\qty{150}{\degreeCelsius} & \num{387} \\
+\qty{200}{\degreeCelsius} & \num{1737} \\
+\qty{250}{\degreeCelsius} & \num{5853} \\
 \bottomrule\noalign{}
 \end{tabular}
 \end{table}
@@ -448,14 +513,15 @@ Temperature (°C) & Rate relative to 25 °C \\
 \section{A reaction written with
 mhchem}\label{a-reaction-written-with-mhchem}
 
-Magnesite precipitation from dissolved magnesium and carbonate is
+Magnesite (\(\ce{MgCO3}\)) can precipitate from dissolved magnesium
+(\(\ce{Mg^2+}\)) and carbonate:
 
 \begin{equation}\protect\phantomsection\label{eq-magnesite}{
 \ce{Mg^2+ + CO3^2- <=> MgCO3(s)}
 }\end{equation}
 
-The same \texttt{\textbackslash{}ce\{\}} source renders in the PDF
-(mhchem package) and in the HTML page (MathJax mhchem extension).
+The PDF typesets the equation with mhchem. The HTML embeds the typeset
+equation as an SVG so it can be read offline.
 
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
@@ -485,7 +551,84 @@ Magnesite growth rates as a function of temperature and saturation
 state, Geochimica Et Cosmochimica Acta 73 (2009) 5646--5657.
 https://doi.org/\href{https://doi.org/10.1016/j.gca.2009.06.035}{10.1016/j.gca.2009.06.035}.}
 
+\bibitem[\citeproctext]{ref-tiesinga2021}
+\CSLLeftMargin{{[}4{]} }%
+\CSLRightInline{E. Tiesinga, P.J. Mohr, D.B. Newell, B.N. Taylor, CODATA
+recommended values of the fundamental physical constants: 2018, Reviews
+of Modern Physics 93 (2021) 025010.
+https://doi.org/\href{https://doi.org/10.1103/RevModPhys.93.025010}{10.1103/RevModPhys.93.025010}.}
+
 \end{CSLReferences}
+
+\section*{Provenance}\label{scipub-provenance}
+\addcontentsline{toc}{section}{Provenance}
+
+\subsection*{Values}\label{scipub-provenance-values}
+\addcontentsline{toc}{subsection}{Values}
+
+\begin{description}
+\tightlist
+\item[\texttt{arrhenius.activation\_energy}]
+\textbf{Value:} \qty{50}{\kilo\joule\per\mole}\\
+\textbf{Source:} assumption\\
+\textbf{Reference:} \texttt{figures/make\_arrhenius.py\#Ea}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}\\
+\textbf{Note:} Illustrative activation energy used to generate the
+curve.
+\item[\texttt{arrhenius.reference\_temperature}]
+\textbf{Value:} \qty{25}{\degreeCelsius}\\
+\textbf{Source:} assumption\\
+\textbf{Reference:} \texttt{figures/make\_arrhenius.py\#T\_ref}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}\\
+\textbf{Note:} Temperature used to normalise the relative rates.
+\item[\texttt{arrhenius.gas\_constant}]
+\textbf{Value:} \qty{8.314463}{\joule\per\mole\per\kelvin}\\
+\textbf{Source:} registry\\
+\textbf{Reference:} \texttt{registry.json\#molar\_gas\_constant}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}\\
+\textbf{Note:} CODATA 2018 molar gas constant used by the calculation.
+\item[\texttt{arrhenius.rate\_at\_100}]
+\textbf{Value:} \num{58}\\
+\textbf{Source:} run\\
+\textbf{Reference:} \texttt{example.arrhenius.relative-rate}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}
+\item[\texttt{arrhenius.rate\_at\_150}]
+\textbf{Value:} \num{387}\\
+\textbf{Source:} file\\
+\textbf{Reference:}
+\texttt{figures/arrheniu}\allowbreak{}\texttt{s.csv\#temperatur}\allowbreak{}\texttt{e\_c=150,relative}\allowbreak{}\texttt{\_rate}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}
+\item[\texttt{arrhenius.rate\_at\_200}]
+\textbf{Value:} \num{1737}\\
+\textbf{Source:} file\\
+\textbf{Reference:}
+\texttt{figures/arrheniu}\allowbreak{}\texttt{s.csv\#temperatur}\allowbreak{}\texttt{e\_c=200,relative}\allowbreak{}\texttt{\_rate}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}
+\item[\texttt{arrhenius.rate\_at\_250}]
+\textbf{Value:} \num{5853}\\
+\textbf{Source:} file\\
+\textbf{Reference:}
+\texttt{figures/arrheniu}\allowbreak{}\texttt{s.csv\#temperatur}\allowbreak{}\texttt{e\_c=250,relative}\allowbreak{}\texttt{\_rate}\\
+\textbf{Used in:} \hyperref[temperature-dependence]{Temperature
+dependence}
+\end{description}
+
+\subsection*{Figures}\label{scipub-provenance-figures}
+\addcontentsline{toc}{subsection}{Figures}
+
+\begin{description}
+\tightlist
+\item[\texttt{fig-arrhenius}]
+\textbf{Files:} \texttt{figures/arrhenius.pdf},
+\texttt{figures/arrhenius.svg}\\
+\textbf{Run keys:} \texttt{example.arrhenius.relative-rate}
+\end{description}
 
 
 

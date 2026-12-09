@@ -1,0 +1,13 @@
+---
+title: "Bare numbers with units"
+date: 2026-12-09
+format:
+  scipub-html: default
+---
+
+The cap rock held 25 MPa for 12 h at 60 °C, and porosity fell by 3%.
+A no-break space does not hide 2.5 km from the check.
+The temperature was −5 °C and the concentration was 1.2e-3 mol/L.
+
+Written with the shortcodes, {{< qty 40 MPa >}} and {{< num 2032 >}} raise
+nothing. Marked as literal, [70 MPa]{.literal} is kept as typed.

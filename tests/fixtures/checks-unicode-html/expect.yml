@@ -1,0 +1,4 @@
+# The same document as checks-unicode: HTML has no Unicode limit, so the
+# check does not run and the render succeeds.
+formats: [scipub-html]
+absent: ["unicode:"]

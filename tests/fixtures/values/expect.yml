@@ -1,5 +1,5 @@
 formats: [scipub-pdf, scipub-html]
-absent: ["never used", "stale source"]
+absent: ["never used", "stale source", "unknown key", "source.kind is required"]
 output_absent:
   - "quarto-shortcode"
   - "data-scipub"

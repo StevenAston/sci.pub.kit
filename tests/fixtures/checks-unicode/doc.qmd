@@ -1,0 +1,21 @@
+---
+title: "Unicode in the body"
+date: 2026-12-09
+format:
+  scipub-pdf: default
+---
+
+## CO₂ and α in a heading
+
+Body text may use characters in the preamble table, such as α, ≈ and the
+subscript in CO₂, and pdfLaTeX's own, such as é, ° and µ. The sum sign ∑ and
+the script ℓ have no pdfLaTeX mapping.
+
+# Growth of α crystals
+
+The same two spaces are usable in ordinary text: a​b and 1 000.
+
+~~~
+width = a​b
+count = 1 000
+~~~

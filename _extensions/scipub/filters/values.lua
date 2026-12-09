@@ -5,10 +5,13 @@
 -- marked, removes the marker Spans, and warns about entries never used.
 
 local values = require("../lib/values")
+local provenance = require("../lib/provenance")
 
 local function Pandoc(doc)
   local used = {}
   local docname = pandoc.path.filename(quarto.doc.input_file)
+  local file = values.load(doc.meta)
+  doc = provenance.add_appendix(doc, file)
   doc = doc:walk({
     -- Quarto leaves shortcodes in maths unresolved, so the number would be
     -- missing from the output without any error.
@@ -28,17 +31,19 @@ local function Pandoc(doc)
     end,
   })
 
-  local file = values.load(doc.meta)
   if file then
     local unused = {}
     for key in pairs(file.entries) do
       if not used[key] then unused[#unused + 1] = key end
     end
     table.sort(unused)
+    -- Listed by filters/summary.lua in one block at the end of the run.
+    local warnings = doc.meta["scipub-warnings"] or pandoc.MetaList({})
     for _, key in ipairs(unused) do
-      quarto.log.warning("scipub: " .. docname .. ": values: " .. file.name .. ": "
+      warnings:insert("scipub: " .. docname .. ": values: " .. file.name .. ": "
         .. key .. ": never used in the text")
     end
+    if #warnings > 0 then doc.meta["scipub-warnings"] = warnings end
   end
   return doc
 end
