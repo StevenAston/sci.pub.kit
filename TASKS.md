@@ -91,7 +91,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T9 — Complete example paper and README — CHECKPOINT 2
 
 - **Depends:** T7, T8
-- **Status:** review — example covers every shortcode and all four value source kinds. Windows and Ubuntu CI passed at `356428b`. Steve to review the rendered PDF and HTML in checkpoint PR #5.
+- **Status:** done (approved by Steve via merge of PR #5, 2026-12-09) — example covers every shortcode and all four value source kinds. Windows and Ubuntu CI passed at `356428b`; Steve reviewed the rendered PDF and HTML.
 - **Spec:** §14
 - **Do:** extend `example/` so it uses every shortcode, at least one `val` of each source kind, a citation in both bracketed and narrative form, a figure, a table and an equation with `\ce{}`; README covering installation into a project with `quarto add`, the values-file format, and the checks, in under one page plus reference sections.
 - **Done when:** SPEC §14 done conditions 1, 2, 4, 5 and 6 hold on both CI platforms; Steve has read the rendered example PDF and HTML.
@@ -101,7 +101,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T10 — Zenodo deposit workflow (draft only) — CHECKPOINT 3
 
 - **Depends:** T9
-- **Status:** review — workflow, ADR 0004 (proposed) and offline test done, CI green; host switched to production zenodo.org (Steve, 2026-12-09: Sandbox sign-in broken, zenodo-rdm#1250) and a dry run added; `paper-v0.1.0` made draft 25030795 on zenodo.org (run 48461485356): three files uploaded, Zenodo confirmed the PDF as default preview, no token in the log. Waits for Steve to check the draft. ADR 0004 approved by Steve.
+- **Status:** done (approved by Steve via merge of PR #6, 2026-12-09) — workflow, ADR 0004 and offline test done, CI green; host switched to production zenodo.org (Steve, 2026-12-09: Sandbox sign-in broken, zenodo-rdm#1250) and a dry run added; `paper-v0.1.0` made draft 25030795 on zenodo.org (run 48461485356): three files uploaded, Zenodo confirmed the PDF as default preview, no token in the log. Steve checked the draft. ADR 0004 approved by Steve. Kit released as `v0.1.0`.
 - **Spec:** §10
 - **Do:** reusable GitHub Actions workflow triggered by a `paper-v*` tag: render PDF and HTML with the pinned TinyTeX, build the source archive (`paper.qmd`, `_values.yml`, figures, bibliography), create a new **draft** version of the paper record on **sandbox.zenodo.org** with metadata from `paper/zenodo.yml` (title, ORCID authors, CC-BY-4.0, version, `isSupplementedBy` link to the code record). Use an existing maintained action or `curl`; record the choice in ADR 0004. Steve creates the Sandbox token secret.
 - **Done when:** tagging the example produces a Sandbox draft with the PDF as the first file, the HTML and source archive attached, and correct metadata; the workflow never calls publish; no token appears in logs; ADR 0004 approved.

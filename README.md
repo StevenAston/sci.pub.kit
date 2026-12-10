@@ -13,10 +13,11 @@ HTML maths, have Node.js and npm available. The kit's Pixi environment
 includes Node.js 26.
 
 From your paper project, use Git and Quarto to install a copy of the extension.
-These commands assume a sibling checkout named `sci.pub.kit`.
+These commands assume a sibling checkout named `sci.pub.kit` and install
+release `v0.1.0`; use a later tag to update.
 
 ```sh
-git -C ../sci.pub.kit archive --format=zip -o ../scipub.zip HEAD _extensions/scipub
+git -C ../sci.pub.kit archive --format=zip -o ../scipub.zip v0.1.0 _extensions/scipub
 quarto add ../scipub.zip
 npm ci --prefix _extensions/scipub/node --no-audit --no-fund
 ```
@@ -183,7 +184,7 @@ on:
     tags: ["paper-v*"]
 jobs:
   deposit:
-    uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
+    uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@v0.1.0
     with:
       paper-dir: paper
       tex-packages: tex-packages.txt   # copy of the kit's list; required
