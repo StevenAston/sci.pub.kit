@@ -2,11 +2,18 @@
 # tag is pushed (T10, ADR 0004); it never publishes. Needs the ZENODO_TOKEN
 # repository secret. Run it by hand (Actions > Paper release > Run workflow)
 # for a dry run that makes no Zenodo calls and uploads the files instead.
+# Pull requests that touch the deposit or the example always get a dry run.
 name: Paper release (example)
 
 on:
   push:
     tags: ["paper-v*"]
+  pull_request:
+    paths:
+      - .github/workflows/zenodo-deposit.yml
+      - .github/workflows/paper-release.yml
+      - example/**
+      - _extensions/**
   workflow_dispatch:
     inputs:
       dry-run:
@@ -25,6 +32,7 @@ jobs:
       tex-packages: tex-packages.txt
       source-files: registry.json
       zenodo: production
-      dry-run: ${{ inputs.dry-run || false }}
+      dry-run: ${{ github.event_name == 'pull_request' || inputs.dry-run || false }}
     secrets:
-      zenodo-token: ${{ secrets.ZENODO_TOKEN }}
+      # A dry run never uses the token, so pull requests do not get it.
+      zenodo-token: ${{ github.event_name != 'pull_request' && secrets.ZENODO_TOKEN || '' }}
