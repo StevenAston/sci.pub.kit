@@ -125,7 +125,7 @@ const META = {
   related: [{ identifier: "https://github.com/StevenAston/sci.pub.kit", scheme: "url", relation: "issupplementedby", resource_type: "software" }],
 };
 
-async function scenario(name, { meta = META, tag = "paper-v0.1.0", api, setup, mock = {} }, check) {
+async function scenario(name, { meta = META, tag = "paper-v0.1.0", api, setup, mock = {}, env: extra = {} }, check) {
   const tmp = mkdtempSync(join(tmpdir(), "scipub-zenodo-"));
   const { server, state } = makeZenodo(mock);
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -138,6 +138,7 @@ async function scenario(name, { meta = META, tag = "paper-v0.1.0", api, setup, m
       TAG: tag, STEM: "paper", DEPOSIT_DIR: tmp.replace(/\\/g, "/"),
       SCIPUB_ZENODO_API: api || `http://127.0.0.1:${server.address().port}/api`,
       GITHUB_STEP_SUMMARY: "",
+      ...extra,
     };
     const r = await runScript(extractScript(), env);
     assert.ok(!r.out.includes(TOKEN), `${name}: the token appeared in the output`);
@@ -145,7 +146,7 @@ async function scenario(name, { meta = META, tag = "paper-v0.1.0", api, setup, m
     for (const e of state.log) {
       assert.equal(e.accept, "application/vnd.inveniordm.v1+json", `${name}: missing InvenioRDM Accept header`);
     }
-    check(r, state);
+    check(r, state, tmp);
     console.log(`zenodo: ${name}: ok`);
   } catch (err) {
     console.log(`zenodo: ${name}: FAIL`);
@@ -210,7 +211,7 @@ await scenario("missing record fails", { meta: { ...META, record: "404404" } }, 
   assert.match(r.out, /HTTP 404/);
 });
 
-await scenario("production host is refused", { api: "https://zenodo.org/api" }, (r, s) => {
+await scenario("a host other than the chosen one is refused", { api: "https://zenodo.org/api" }, (r, s) => {
   assert.notEqual(r.code, 0);
   assert.match(r.out, /refusing API https:\/\/zenodo\.org\/api/);
   assert.equal(s.log.length, 0);
@@ -220,6 +221,25 @@ await scenario("loopback with userinfo is refused", { api: "http://127.0.0.1:1@z
   assert.notEqual(r.code, 0);
   assert.match(r.out, /refusing API/);
   assert.equal(s.log.length, 0);
+});
+
+await scenario("unknown zenodo input is refused", { env: { ZENODO_HOST: "staging" } }, (r, s) => {
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /must be sandbox or production/);
+  assert.equal(s.log.length, 0);
+});
+
+await scenario("dry run makes no calls and writes the request bodies",
+  { env: { DRY_RUN: "true", ZENODO_TOKEN: "", ZENODO_HOST: "production" } }, (r, s, tmp) => {
+  assert.equal(r.code, 0, r.out);
+  assert.equal(s.log.length, 0);
+  const create = JSON.parse(readFileSync(join(tmp, "requests", "create.json"), "utf8"));
+  const draft = JSON.parse(readFileSync(join(tmp, "requests", "draft.json"), "utf8"));
+  assert.equal(create.metadata.title, META.title);
+  assert.equal(create.files.default_preview, undefined);
+  assert.equal(draft.files.default_preview, "paper.pdf");
+  assert.deepEqual(draft.files.order, ["paper.pdf", "paper.html", "paper-source.zip"]);
+  assert.equal(draft.metadata.version, "0.1.0");
 });
 
 await scenario("tag without paper-v is refused", { tag: "v1.0" }, (r, s) => {

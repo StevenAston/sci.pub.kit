@@ -1,7 +1,7 @@
 # Zenodo metadata for the example paper (SPEC §10.1, ADR 0004). The version
 # comes from the tag (paper-v0.1.0 -> 0.1.0) and the date from the run.
 #
-# record: once a version has been published by hand on sandbox.zenodo.org,
+# record: once a version has been published by hand on zenodo.org,
 # put its record id here so later tags make new versions of it.
 title: Example paper for the scipub extension
 description: >-

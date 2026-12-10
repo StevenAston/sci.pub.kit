@@ -1,6 +1,7 @@
-# Reusable workflow: render a paper and create a DRAFT on the Zenodo Sandbox
-# (SPEC §10.1, ADR 0004). It never publishes: publishing is done by hand on
-# sandbox.zenodo.org. Call it from a workflow triggered by a paper-v* tag:
+# Reusable workflow: render a paper and create a DRAFT on Zenodo (SPEC §10.1,
+# ADR 0004). It never publishes: publishing is done by hand on zenodo.org.
+# With dry-run it makes no Zenodo calls and uploads the files and request
+# bodies as an artifact instead. Call it from a workflow on a paper-v* tag:
 #
 #   on:
 #     push:
@@ -11,10 +12,11 @@
 #       with:
 #         paper-dir: paper
 #         tex-packages: tex-packages.txt
+#         zenodo: production
 #       secrets:
-#         zenodo-token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+#         zenodo-token: ${{ secrets.ZENODO_TOKEN }}
 
-name: Zenodo deposit (Sandbox draft)
+name: Zenodo deposit (draft)
 
 on:
   workflow_call:
@@ -39,10 +41,18 @@ on:
         description: Extra paths (relative to paper-dir, space-separated) for the source archive.
         type: string
         default: ""
+      zenodo:
+        description: Which Zenodo, "sandbox" (sandbox.zenodo.org) or "production" (zenodo.org). Either way only a draft is made.
+        type: string
+        default: sandbox
+      dry-run:
+        description: Render and build the request bodies, upload them as an artifact, and make no Zenodo calls.
+        type: boolean
+        default: false
     secrets:
       zenodo-token:
-        description: Zenodo SANDBOX personal access token.
-        required: true
+        description: Zenodo personal access token for the chosen host (deposit:write, deposit:actions). Unused in a dry run.
+        required: false
 
 permissions:
   contents: read
@@ -117,25 +127,34 @@ jobs:
       - name: Read zenodo.yml
         run: yq -o=json '.' "$PAPER_DIR/zenodo.yml" > "$RUNNER_TEMP/zenodo.json"
 
-      - name: Create the Sandbox draft (never published)
+      - name: Create the Zenodo draft (never published)
         id: deposit
         env:
           ZENODO_TOKEN: ${{ secrets.zenodo-token }}
           ZENODO_JSON: ${{ runner.temp }}/zenodo.json
-          TAG: ${{ github.ref_name }}
+          ZENODO_HOST: ${{ inputs.zenodo }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          TAG: ${{ inputs.dry-run && 'paper-v0.0.0-dry-run' || github.ref_name }}
         run: |
           # --- scipub deposit script: begin ---
           # ADR 0004. Talks to Zenodo only through zapi(), which refuses any
-          # host but the Sandbox and any path containing "publish". Never add
-          # set -x or curl -v here: the token is in a request header.
+          # path containing "publish". Never add set -x or curl -v here: the
+          # token is in a request header.
           set -euo pipefail
-          API="${SCIPUB_ZENODO_API:-https://sandbox.zenodo.org/api}"
-          # Anchored: a glob here would let 127.0.0.1:1@other.host through.
-          if ! [[ $API == https://sandbox.zenodo.org/api || $API =~ ^http://127\.0\.0\.1:[0-9]{1,5}/api$ ]]; then
-            echo "scipub: zenodo: refusing API $API (Sandbox only)" >&2; exit 1
-          fi
           fail() { echo "scipub: zenodo: $*" >&2; exit 1; }
-          [ -n "${ZENODO_TOKEN:-}" ] || fail "the zenodo-token secret is empty"
+          case "${ZENODO_HOST:-sandbox}" in
+            sandbox) host_api=https://sandbox.zenodo.org/api ;;
+            production) host_api=https://zenodo.org/api ;;
+            *) fail "the zenodo input must be sandbox or production, not $ZENODO_HOST" ;;
+          esac
+          API="${SCIPUB_ZENODO_API:-$host_api}"
+          # Anchored: a glob here would let 127.0.0.1:1@other.host through.
+          # The loopback form is for the offline test.
+          if ! [[ $API == "$host_api" || $API =~ ^http://127\.0\.0\.1:[0-9]{1,5}/api$ ]]; then
+            fail "refusing API $API (expected $host_api)"
+          fi
+          dry=${DRY_RUN:-false}
+          [ -n "${ZENODO_TOKEN:-}" ] || [ "$dry" = true ] || fail "the zenodo-token secret is empty"
           work=$(mktemp -d)
           trap 'rm -rf "$work"' EXIT
           hdr="$work/auth"
@@ -195,6 +214,23 @@ jobs:
             [ -f "$DEPOSIT_DIR/$f" ] || fail "missing $DEPOSIT_DIR/$f"
           done
           access='{"record": "public", "files": "public"}'
+          # The final draft body: PDF as the default preview and first file.
+          jq -n --slurpfile m "$work/metadata.json" --argjson a "$access" \
+            --arg a1 "$pdf" --arg b "$html" --arg c "$zip" \
+            '{access: $a, files: {enabled: true, default_preview: $a1, order: [$a1, $b, $c]},
+              metadata: $m[0]}' > "$work/draft.json"
+
+          if [ "$dry" = true ]; then
+            mkdir -p "$DEPOSIT_DIR/requests"
+            jq -n --slurpfile m "$work/metadata.json" --argjson a "$access" \
+              '{access: $a, files: {enabled: true}, metadata: $m[0]}' > "$DEPOSIT_DIR/requests/create.json"
+            cp "$work/draft.json" "$DEPOSIT_DIR/requests/draft.json"
+            echo "Dry run: no Zenodo calls. Request bodies are in $DEPOSIT_DIR/requests"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              echo "Zenodo dry run: files and request bodies are in the zenodo-dry-run artifact." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
 
           record=$(jq -r '.record // empty' "$ZENODO_JSON")
           if [ -z "$record" ]; then
@@ -229,11 +265,6 @@ jobs:
             echo "Uploaded $f"
           done
 
-          # The whole draft, with the PDF as the default preview and first file.
-          jq -n --slurpfile m "$work/metadata.json" --argjson a "$access" \
-            --arg a1 "$pdf" --arg b "$html" --arg c "$zip" \
-            '{access: $a, files: {enabled: true, default_preview: $a1, order: [$a1, $b, $c]},
-              metadata: $m[0]}' > "$work/draft.json"
           zapi PUT "/records/$id/draft" -H 'Content-Type: application/json' \
             --data-binary @"$work/draft.json" > "$work/final.json"
           jq -e --arg p "$pdf" '.files.default_preview == $p' "$work/final.json" > /dev/null \
@@ -242,6 +273,14 @@ jobs:
           url="${API%/api}/uploads/$id"
           echo "Draft ready for review (not published): $url"
           if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-            echo "Zenodo Sandbox draft for $TAG (not published): $url" >> "$GITHUB_STEP_SUMMARY"
+            echo "Zenodo draft for $TAG (not published): $url" >> "$GITHUB_STEP_SUMMARY"
           fi
           # --- scipub deposit script: end ---
+
+      - name: Upload the dry-run files
+        if: inputs.dry-run
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-dry-run
+          path: ${{ runner.temp }}/deposit
+          if-no-files-found: error

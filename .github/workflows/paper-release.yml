@@ -1,10 +1,18 @@
-# Deposits the example paper as a Zenodo SANDBOX draft when a paper-v* tag is
-# pushed (T10, ADR 0004). Needs the ZENODO_SANDBOX_TOKEN repository secret.
+# Deposits the example paper as a Zenodo DRAFT on zenodo.org when a paper-v*
+# tag is pushed (T10, ADR 0004); it never publishes. Needs the ZENODO_TOKEN
+# repository secret. Run it by hand (Actions > Paper release > Run workflow)
+# for a dry run that makes no Zenodo calls and uploads the files instead.
 name: Paper release (example)
 
 on:
   push:
     tags: ["paper-v*"]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Render and build the request bodies only; no Zenodo calls.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -16,5 +24,7 @@ jobs:
       paper-dir: example
       tex-packages: tex-packages.txt
       source-files: registry.json
+      zenodo: production
+      dry-run: ${{ inputs.dry-run || false }}
     secrets:
-      zenodo-token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+      zenodo-token: ${{ secrets.ZENODO_TOKEN }}

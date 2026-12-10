@@ -40,7 +40,7 @@ Kept accurate by every task.
 
 1. **No Python, R or Node in `_extensions/`**, except the Node script and lock files in `_extensions/scipub/node/` for offline HTML maths (ADR 0003), which run only through `filters/htmlmath.lua`. PDF output must need nothing but Quarto and TeX. Python is fine outside `_extensions/` for development and provenance scripts (ADR 0002). Reason: projects install the kit with `quarto add` and nothing else.
 2. **pdfLaTeX only** for PDF output. Never switch the engine to XeLaTeX or LuaLaTeX to get past a Unicode error; map the character in the preamble table or route it through a shortcode. Reason: arXiv compatibility (SPEC §2).
-3. **Never publish on Zenodo.** Workflows create **drafts** only, and only on the Zenodo Sandbox until Steve says otherwise. A published DOI cannot be withdrawn.
+3. **Never publish on Zenodo.** Workflows create **drafts** only. Steve moved them from the Sandbox to production zenodo.org on 2026-12-09 (Sandbox sign-in is broken); the publish guard stays. A published DOI cannot be withdrawn.
 4. **Never handle credentials.** Zenodo tokens live in GitHub Actions secrets that Steve creates. Do not ask for, print, log or commit a token.
 5. **Never invent a source** in the example paper or fixtures. Use real references with DOIs, or mark a value `kind: assumption` (SPEC §6).
 6. **Stay inside your task's scope.** Do not edit unrelated files, even to improve them. Reason: each task's diff must be reviewable on its own.

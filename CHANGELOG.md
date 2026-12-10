@@ -5,7 +5,7 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 ## [Unreleased]
 
 ### Added
-- Zenodo deposit workflow (T10, ADR 0004): a reusable workflow that renders the paper on a `paper-v*` tag and creates a Sandbox **draft** (PDF first, HTML and source archive) with metadata from `zenodo.yml`; it never publishes. Offline test against a loopback imitation of the API (`pixi run test-zenodo`).
+- Zenodo deposit workflow (T10, ADR 0004): a reusable workflow that renders the paper on a `paper-v*` tag and creates a **draft** on zenodo.org or the Sandbox (PDF first, HTML and source archive) with metadata from `zenodo.yml`; it never publishes. A dry run builds the files and request bodies as an artifact without calling Zenodo. Offline test against a loopback imitation of the API (`pixi run test-zenodo`).
 - A complete example covering every shortcode and all four value source kinds, plus installation and authoring instructions (T9).
 - Generated provenance appendix with each rendered value's sources and sections, and each figure's files and optional run keys (T8).
 - Checks (T7): bare number with unit and hand-written citation warnings, with `[…]{.literal}` suppression; Unicode error for PDF (characters neither native to pdfLaTeX nor in the preamble table); unknown citation key error; all `scipub:` warnings listed in one summary block with a count.

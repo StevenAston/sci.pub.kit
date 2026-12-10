@@ -207,9 +207,9 @@ The paper record's metadata links to the code record (`isSupplementedBy`) and th
 4. Steve reviews the draft on zenodo.org and presses Publish. Publishing a DOI cannot be undone, so the workflow never publishes on its own.
 5. The concept DOI (all versions) goes in the paper's front matter once and never changes; the version DOI is shown on the release.
 
-Step 3 uses an existing, maintained upload action or a short `curl` script in the workflow, not Lua or Python in the kit. First run goes to the **Zenodo Sandbox** (sandbox.zenodo.org).
+Step 3 uses an existing, maintained upload action or a short `curl` script in the workflow, not Lua or Python in the kit. First run goes to the **Zenodo Sandbox** (sandbox.zenodo.org). *Changed 2026-12-09 (Steve):* the Sandbox cannot be signed into ([zenodo-rdm#1250](https://github.com/zenodo/zenodo-rdm/issues/1250)), so drafts go to production zenodo.org, still never published by the workflow.
 
-Implementation (T10, ADR 0004): `.github/workflows/zenodo-deposit.yml`, a reusable workflow with a `curl` and `jq` script on Zenodo's InvenioRDM API. `zenodo.yml` sits beside the paper. A draft can only be versioned once a version is published, so until then each tag makes a separate draft; after the first publication, `record: <id>` in `zenodo.yml` makes later tags new-version drafts of that record. The host is fixed to the Sandbox and the script refuses any publish call; Zenodo does not enforce token scopes, so a scope-limited token is not relied on.
+Implementation (T10, ADR 0004): `.github/workflows/zenodo-deposit.yml`, a reusable workflow with a `curl` and `jq` script on Zenodo's InvenioRDM API. `zenodo.yml` sits beside the paper. A draft can only be versioned once a version is published, so until then each tag makes a separate draft; after the first publication, `record: <id>` in `zenodo.yml` makes later tags new-version drafts of that record. The `zenodo` input picks the Sandbox or production host, the script accepts only that host's API address, refuses any publish call, and `dry-run` builds everything without calling Zenodo; Zenodo does not enforce token scopes, so a scope-limited token is not relied on.
 
 ## 11. Dependencies and environment
 
@@ -244,7 +244,7 @@ The current preprint has about 61 number-plus-unit occurrences, so the warning c
 
 - `quarto render example/` produces PDF and HTML on Windows and Ubuntu CI.
 - The example uses every shortcode, at least one `val` of each source kind, a citation, a figure, a table and an equation with `\ce{}`.
-- The release workflow deposits the example as a **draft** new version on the Zenodo Sandbox, with PDF, HTML and source archive attached and correct metadata.
+- The release workflow deposits the example as a **draft** new version on Zenodo (production since 2026-12-09, see §10.1), with PDF, HTML and source archive attached and correct metadata.
 - Each check in §8 has a fixture that triggers it, and the render reports it at the stated level.
 - The provenance appendix of the example lists every value and figure used.
 - README explains installation into a project in under one page.
