@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Versions follow [Semantic
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
 ### Added
 - Zenodo deposit workflow (T10, ADR 0004): a reusable workflow that renders the paper on a `paper-v*` tag and creates a **draft** on zenodo.org or the Sandbox (PDF first, HTML and source archive) with metadata from `zenodo.yml`; it never publishes. A dry run builds the files and request bodies as an artifact without calling Zenodo. Offline test against a loopback imitation of the API (`pixi run test-zenodo`).
 - A complete example covering every shortcode and all four value source kinds, plus installation and authoring instructions (T9).

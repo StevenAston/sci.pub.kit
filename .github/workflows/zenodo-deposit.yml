@@ -8,7 +8,7 @@
 #       tags: ["paper-v*"]
 #   jobs:
 #     deposit:
-#       uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
+#       uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@v0.1.0
 #       with:
 #         paper-dir: paper
 #         tex-packages: tex-packages.txt
