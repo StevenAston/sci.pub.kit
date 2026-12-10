@@ -101,7 +101,7 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 ### T10 — Zenodo deposit workflow (draft only) — CHECKPOINT 3
 
 - **Depends:** T9
-- **Status:** review — workflow, ADR 0004 (proposed) and offline test done, CI green; host switched to production zenodo.org (Steve, 2026-12-09: Sandbox sign-in broken, zenodo-rdm#1250) and a dry run added; the live draft waits for the `ZENODO_TOKEN` secret and a `paper-v*` tag. ADR 0004 approved by Steve.
+- **Status:** review — workflow, ADR 0004 (proposed) and offline test done, CI green; host switched to production zenodo.org (Steve, 2026-12-09: Sandbox sign-in broken, zenodo-rdm#1250) and a dry run added; `paper-v0.1.0` made draft 25030795 on zenodo.org (run 48461485356): three files uploaded, Zenodo confirmed the PDF as default preview, no token in the log. Waits for Steve to check the draft. ADR 0004 approved by Steve.
 - **Spec:** §10
 - **Do:** reusable GitHub Actions workflow triggered by a `paper-v*` tag: render PDF and HTML with the pinned TinyTeX, build the source archive (`paper.qmd`, `_values.yml`, figures, bibliography), create a new **draft** version of the paper record on **sandbox.zenodo.org** with metadata from `paper/zenodo.yml` (title, ORCID authors, CC-BY-4.0, version, `isSupplementedBy` link to the code record). Use an existing maintained action or `curl`; record the choice in ADR 0004. Steve creates the Sandbox token secret.
 - **Done when:** tagging the example produces a Sandbox draft with the PDF as the first file, the HTML and source archive attached, and correct metadata; the workflow never calls publish; no token appears in logs; ADR 0004 approved.
