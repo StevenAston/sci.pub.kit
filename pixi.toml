@@ -18,3 +18,5 @@ lint = "quarto run tests/lint.lua"
 tex-deps = "quarto run tests/tex_deps.lua"
 example = "quarto render example/paper.qmd"
 scipub-math-setup = "npm ci --prefix _extensions/scipub/node --no-audit --no-fund"
+# Offline test of the Zenodo deposit script (ADR 0004); needs bash, curl, jq.
+test-zenodo = "node tests/zenodo_mock.mjs"

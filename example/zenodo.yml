@@ -1,0 +1,23 @@
+# Zenodo metadata for the example paper (SPEC §10.1, ADR 0004). The version
+# comes from the tag (paper-v0.1.0 -> 0.1.0) and the date from the run.
+#
+# record: once a version has been published by hand on zenodo.org,
+# put its record id here so later tags make new versions of it.
+title: Example paper for the scipub extension
+description: >-
+  This example uses the Arrhenius equation to show how an illustrative
+  dissolution rate varies with temperature. A figure and table give the
+  model results, and a provenance appendix traces the values to their sources.
+creators:
+  - given: Steven
+    family: Aston
+    orcid: 0009-0001-0772-9932
+    affiliation: Independent researcher
+license: cc-by-4.0
+keywords: [Quarto, mhchem, reaction kinetics, reproducible publishing]
+related:
+  # The kit's code. Replace with the code record's DOI once it exists.
+  - identifier: https://github.com/StevenAston/sci.pub.kit
+    scheme: url
+    relation: issupplementedby
+    resource_type: software

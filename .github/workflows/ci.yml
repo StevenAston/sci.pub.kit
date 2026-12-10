@@ -62,3 +62,7 @@ jobs:
 
       - name: Render the example Quarto project
         run: pixi run quarto render example/ -M latex-auto-install:false
+
+      - name: Zenodo deposit script, offline (ADR 0004)
+        if: runner.os == 'Linux'
+        run: pixi run test-zenodo

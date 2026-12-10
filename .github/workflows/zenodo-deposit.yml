@@ -1,0 +1,286 @@
+# Reusable workflow: render a paper and create a DRAFT on Zenodo (SPEC §10.1,
+# ADR 0004). It never publishes: publishing is done by hand on zenodo.org.
+# With dry-run it makes no Zenodo calls and uploads the files and request
+# bodies as an artifact instead. Call it from a workflow on a paper-v* tag:
+#
+#   on:
+#     push:
+#       tags: ["paper-v*"]
+#   jobs:
+#     deposit:
+#       uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
+#       with:
+#         paper-dir: paper
+#         tex-packages: tex-packages.txt
+#         zenodo: production
+#       secrets:
+#         zenodo-token: ${{ secrets.ZENODO_TOKEN }}
+
+name: Zenodo deposit (draft)
+
+on:
+  workflow_call:
+    inputs:
+      paper-dir:
+        description: Folder holding the document, zenodo.yml, _values.yml and figures/.
+        type: string
+        required: true
+      document:
+        description: Document file name inside paper-dir.
+        type: string
+        default: paper.qmd
+      tex-packages:
+        description: Path (from the repository root) to the TeX packages to preinstall, one per line (copy the kit's tex-packages.txt). TinyTeX-1 lacks them and the render never fetches packages.
+        type: string
+        required: true
+      tinytex-version:
+        description: Pinned TinyTeX release (ADR 0001).
+        type: string
+        default: "2026.12.04"
+      source-files:
+        description: Extra paths (relative to paper-dir, space-separated) for the source archive.
+        type: string
+        default: ""
+      zenodo:
+        description: Which Zenodo, "sandbox" (sandbox.zenodo.org) or "production" (zenodo.org). Either way only a draft is made.
+        type: string
+        default: sandbox
+      dry-run:
+        description: Render and build the request bodies, upload them as an artifact, and make no Zenodo calls.
+        type: boolean
+        default: false
+    secrets:
+      zenodo-token:
+        description: Zenodo personal access token for the chosen host (deposit:write, deposit:actions). Unused in a dry run.
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zenodo-deposit-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  deposit:
+    runs-on: ubuntu-latest
+    env:
+      PAPER_DIR: ${{ inputs.paper-dir }}
+      DOCUMENT: ${{ inputs.document }}
+      SOURCE_FILES: ${{ inputs.source-files }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pixi
+        uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          pixi-version: v0.86.0
+          cache: true
+
+      - name: Install pinned TinyTeX
+        env:
+          TINYTEX_VERSION: ${{ inputs.tinytex-version }}
+        run: |
+          curl -fsSL https://yihui.org/tinytex/install-bin-unix.sh | sh
+          echo "$HOME/.TinyTeX/bin/x86_64-linux" >> "$GITHUB_PATH"
+
+      - name: Preinstall TeX packages
+        env:
+          TEX_PACKAGES: ${{ inputs.tex-packages }}
+        run: tlmgr install $(tr -d '\r' < "$TEX_PACKAGES" | grep -v '^[[:space:]]*$')
+
+      - name: Install MathJax for offline HTML maths (ADR 0003)
+        run: |
+          node_dir="$PAPER_DIR/_extensions/scipub/node"
+          [ -d "$node_dir" ] || node_dir="_extensions/scipub/node"
+          pixi run npm ci --prefix "$node_dir" --no-audit --no-fund
+
+      - name: Render PDF and HTML, build the source archive
+        run: |
+          set -euo pipefail
+          stem="${DOCUMENT%.qmd}"
+          out="$RUNNER_TEMP/deposit"
+          mkdir -p "$out"
+          touch "$RUNNER_TEMP/render-start"
+          pixi run quarto render "$PAPER_DIR/$DOCUMENT" --to scipub-pdf -M latex-auto-install:false
+          pixi run quarto render "$PAPER_DIR/$DOCUMENT" --to scipub-html -M embed-resources:true
+          # Outputs land beside the document or in a project output-dir.
+          for ext in pdf html; do
+            found=$(find . -path ./.pixi -prune -o -name "$stem.$ext" -newer "$RUNNER_TEMP/render-start" -print | head -n 1)
+            [ -n "$found" ] || { echo "scipub: zenodo: no rendered $stem.$ext found" >&2; exit 1; }
+            cp "$found" "$out/$stem.$ext"
+          done
+          # Source archive: the document, values, figures, bibliography,
+          # figure manifest and any extra source-files.
+          meta=$(pixi run quarto inspect "$PAPER_DIR/$DOCUMENT" | jq -c '[.formats[].metadata] | add')
+          files=("$DOCUMENT")
+          for f in _values.yml figures; do [ -e "$PAPER_DIR/$f" ] && files+=("$f"); done
+          while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done < <(
+            jq -r '(.bibliography // empty | if type == "array" then .[] else . end), (."scipub-figure-manifest" // empty)' <<<"$meta")
+          for f in $SOURCE_FILES; do files+=("$f"); done
+          (cd "$PAPER_DIR" && zip -r -X "$out/$stem-source.zip" "${files[@]}" -x '*/_output/*' '*.pyc')
+          ls -l "$out"
+          echo "STEM=$stem" >> "$GITHUB_ENV"
+          echo "DEPOSIT_DIR=$out" >> "$GITHUB_ENV"
+
+      - name: Read zenodo.yml
+        run: yq -o=json '.' "$PAPER_DIR/zenodo.yml" > "$RUNNER_TEMP/zenodo.json"
+
+      - name: Create the Zenodo draft (never published)
+        id: deposit
+        env:
+          ZENODO_TOKEN: ${{ secrets.zenodo-token }}
+          ZENODO_JSON: ${{ runner.temp }}/zenodo.json
+          ZENODO_HOST: ${{ inputs.zenodo }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          TAG: ${{ inputs.dry-run && 'paper-v0.0.0-dry-run' || github.ref_name }}
+        run: |
+          # --- scipub deposit script: begin ---
+          # ADR 0004. Talks to Zenodo only through zapi(), which refuses any
+          # path containing "publish". Never add set -x or curl -v here: the
+          # token is in a request header.
+          set -euo pipefail
+          fail() { echo "scipub: zenodo: $*" >&2; exit 1; }
+          case "${ZENODO_HOST:-sandbox}" in
+            sandbox) host_api=https://sandbox.zenodo.org/api ;;
+            production) host_api=https://zenodo.org/api ;;
+            *) fail "the zenodo input must be sandbox or production, not $ZENODO_HOST" ;;
+          esac
+          API="${SCIPUB_ZENODO_API:-$host_api}"
+          # Anchored: a glob here would let 127.0.0.1:1@other.host through.
+          # The loopback form is for the offline test.
+          if ! [[ $API == "$host_api" || $API =~ ^http://127\.0\.0\.1:[0-9]{1,5}/api$ ]]; then
+            fail "refusing API $API (expected $host_api)"
+          fi
+          dry=${DRY_RUN:-false}
+          [ -n "${ZENODO_TOKEN:-}" ] || [ "$dry" = true ] || fail "the zenodo-token secret is empty"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          hdr="$work/auth"
+          (umask 077; printf 'Authorization: Bearer %s\n' "$ZENODO_TOKEN" > "$hdr")
+          unset ZENODO_TOKEN
+
+          # zapi METHOD PATH [curl options]: print the JSON response, or fail
+          # with the HTTP status and Zenodo's message and errors.
+          zapi() {
+            local method=$1 path=$2 code
+            shift 2
+            case "$path" in
+              *publish*) fail "refusing $method $path: this workflow never publishes" ;;
+            esac
+            code=$(curl -sS -o "$work/resp" -w '%{http_code}' -X "$method" \
+              -H @"$hdr" -H 'Accept: application/vnd.inveniordm.v1+json' \
+              "$@" "$API$path") || fail "$method $path: request failed"
+            if [ "$code" -ge 300 ]; then
+              echo "scipub: zenodo: $method $path: HTTP $code" >&2
+              jq -c '{message, errors}' "$work/resp" >&2 2>/dev/null || head -c 500 "$work/resp" >&2
+              exit 1
+            fi
+            if jq -e '(.errors? // []) | length > 0' "$work/resp" > /dev/null 2>&1; then
+              echo "scipub: zenodo: $method $path: Zenodo rejected fields:" >&2
+              jq -c '.errors' "$work/resp" >&2
+              # Zenodo keeps a draft despite field errors: name it for cleanup.
+              jq -r --arg u "${API%/api}/uploads/" 'select(.id) | "scipub: zenodo: draft \(.id) was saved anyway; delete it at \($u)\(.id)"' "$work/resp" >&2 || true
+              exit 1
+            fi
+            cat "$work/resp"
+          }
+
+          version="${TAG#paper-v}"
+          [ "$version" != "$TAG" ] && [ -n "$version" ] || fail "tag $TAG does not start with paper-v"
+          jq -e '(.title | type == "string") and (.description | type == "string")
+            and (.creators | type == "array" and length > 0)
+            and all(.creators[]; (.given | type == "string") and (.family | type == "string"))' \
+            "$ZENODO_JSON" > /dev/null || fail "zenodo.yml needs title, description and creators with given and family names"
+
+          jq --arg v "$version" --arg d "$(date -u +%F)" '{
+            resource_type: {id: "publication-preprint"},
+            title, description, version: $v, publication_date: $d, publisher: "Zenodo",
+            creators: [.creators[] | {
+              person_or_org: ({type: "personal", given_name: .given, family_name: .family}
+                + (if .orcid then {identifiers: [{scheme: "orcid", identifier: .orcid}]} else {} end)),
+              affiliations: [(.affiliation // empty) | {name: .}]}],
+            rights: [{id: (.license // "cc-by-4.0")}],
+            subjects: [(.keywords // [])[] | {subject: .}],
+            related_identifiers: [(.related // [])[] | {
+              identifier, scheme: (.scheme // "doi"),
+              relation_type: {id: (.relation // "issupplementedby")},
+              resource_type: {id: (.resource_type // "software")}}]
+          }' "$ZENODO_JSON" > "$work/metadata.json"
+
+          pdf="$STEM.pdf"; html="$STEM.html"; zip="$STEM-source.zip"
+          for f in "$pdf" "$html" "$zip"; do
+            [ -f "$DEPOSIT_DIR/$f" ] || fail "missing $DEPOSIT_DIR/$f"
+          done
+          access='{"record": "public", "files": "public"}'
+          # The final draft body: PDF as the default preview and first file.
+          jq -n --slurpfile m "$work/metadata.json" --argjson a "$access" \
+            --arg a1 "$pdf" --arg b "$html" --arg c "$zip" \
+            '{access: $a, files: {enabled: true, default_preview: $a1, order: [$a1, $b, $c]},
+              metadata: $m[0]}' > "$work/draft.json"
+
+          if [ "$dry" = true ]; then
+            mkdir -p "$DEPOSIT_DIR/requests"
+            jq -n --slurpfile m "$work/metadata.json" --argjson a "$access" \
+              '{access: $a, files: {enabled: true}, metadata: $m[0]}' > "$DEPOSIT_DIR/requests/create.json"
+            cp "$work/draft.json" "$DEPOSIT_DIR/requests/draft.json"
+            echo "Dry run: no Zenodo calls. Request bodies are in $DEPOSIT_DIR/requests"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              echo "Zenodo dry run: files and request bodies are in the zenodo-dry-run artifact." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+
+          record=$(jq -r '.record // empty' "$ZENODO_JSON")
+          if [ -z "$record" ]; then
+            jq -n --slurpfile m "$work/metadata.json" --argjson a "$access" \
+              '{access: $a, files: {enabled: true}, metadata: $m[0]}' > "$work/create.json"
+            id=$(zapi POST /records -H 'Content-Type: application/json' \
+              --data-binary @"$work/create.json" | jq -r .id)
+            echo "Created a new draft $id"
+          else
+            latest=$(zapi GET "/records/$record/versions/latest" -L | jq -r .id)
+            id=$(zapi POST "/records/$latest/versions" | jq -r .id)
+            echo "New-version draft $id of record $latest"
+            # An unfinished new-version draft is reused: clear its files.
+            zapi GET "/records/$id/draft/files" | jq -r '.entries[]?.key' > "$work/old"
+            while IFS= read -r key; do
+              key=${key%$'\r'}
+              [ -n "$key" ] || continue
+              zapi DELETE "/records/$id/draft/files/$(jq -rn --arg k "$key" '$k | @uri')" > /dev/null
+              echo "Removed old file $key"
+            done < "$work/old"
+          fi
+          [ -n "$id" ] && [ "$id" != null ] || fail "Zenodo returned no draft id"
+
+          jq -n --arg a "$pdf" --arg b "$html" --arg c "$zip" '[{key: $a}, {key: $b}, {key: $c}]' > "$work/keys.json"
+          zapi POST "/records/$id/draft/files" -H 'Content-Type: application/json' \
+            --data-binary @"$work/keys.json" > /dev/null
+          for f in "$pdf" "$html" "$zip"; do
+            k=$(jq -rn --arg k "$f" '$k | @uri')
+            zapi PUT "/records/$id/draft/files/$k/content" -H 'Content-Type: application/octet-stream' \
+              --data-binary @"$DEPOSIT_DIR/$f" > /dev/null
+            zapi POST "/records/$id/draft/files/$k/commit" > /dev/null
+            echo "Uploaded $f"
+          done
+
+          zapi PUT "/records/$id/draft" -H 'Content-Type: application/json' \
+            --data-binary @"$work/draft.json" > "$work/final.json"
+          jq -e --arg p "$pdf" '.files.default_preview == $p' "$work/final.json" > /dev/null \
+            || fail "the draft does not show $pdf as its default preview"
+
+          url="${API%/api}/uploads/$id"
+          echo "Draft ready for review (not published): $url"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            echo "Zenodo draft for $TAG (not published): $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          # --- scipub deposit script: end ---
+
+      - name: Upload the dry-run files
+        if: inputs.dry-run
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-dry-run
+          path: ${{ runner.temp }}/deposit
+          if-no-files-found: error

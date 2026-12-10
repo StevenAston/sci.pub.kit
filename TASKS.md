@@ -98,10 +98,10 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 
 ## Checkpoint 3 — Zenodo release
 
-### T10 — Zenodo deposit workflow (Sandbox, draft only) — CHECKPOINT 3
+### T10 — Zenodo deposit workflow (draft only) — CHECKPOINT 3
 
 - **Depends:** T9
-- **Status:** todo
+- **Status:** review — workflow, ADR 0004 (proposed) and offline test done, CI green; host switched to production zenodo.org (Steve, 2026-12-09: Sandbox sign-in broken, zenodo-rdm#1250) and a dry run added; `paper-v0.1.0` made draft 25030795 on zenodo.org (run 48461485356): three files uploaded, Zenodo confirmed the PDF as default preview, no token in the log. Waits for Steve to check the draft. ADR 0004 approved by Steve.
 - **Spec:** §10
 - **Do:** reusable GitHub Actions workflow triggered by a `paper-v*` tag: render PDF and HTML with the pinned TinyTeX, build the source archive (`paper.qmd`, `_values.yml`, figures, bibliography), create a new **draft** version of the paper record on **sandbox.zenodo.org** with metadata from `paper/zenodo.yml` (title, ORCID authors, CC-BY-4.0, version, `isSupplementedBy` link to the code record). Use an existing maintained action or `curl`; record the choice in ADR 0004. Steve creates the Sandbox token secret.
 - **Done when:** tagging the example produces a Sandbox draft with the PDF as the first file, the HTML and source archive attached, and correct metadata; the workflow never calls publish; no token appears in logs; ADR 0004 approved.
@@ -112,7 +112,6 @@ Statuses: `todo` · `doing (<agent/model>)` · `review` · `done` · `blocked (<
 
 - arXiv source bundle with clean-room pdfLaTeX test (SPEC §7.3) — v0.2.
 - Adoption in e2.geothermal.seal: ADR in that repo, then migrating the Stage 0 preprint (SPEC §12). Done under e2's own rules, not from here.
-- Switch from Sandbox to production Zenodo, after Steve has reviewed a Sandbox draft.
 - Write the concept DOI back into front matter automatically after first publication.
 - Journal LaTeX classes (Elsevier, AGU) as additional formats.
 - Plain-text copies of headings and the title that contain `qty`, `num` or `val`: PDF bookmarks (`\texorpdfstring` gets an empty second argument), `pdftitle` and the HTML `<title>` lose the number (T5 behaviour, found in the T6 review). Emit a plain-text form alongside the raw output.

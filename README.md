@@ -161,6 +161,50 @@ are listed together in one block after the filters run, before LaTeX starts:
 - Missing `val` key, stale `file` source and unused values: see above.
   Unknown Imperial pair: see `qty`.
 
+## Zenodo release
+
+A `paper-v*` tag can render the paper and create a **draft** on Zenodo,
+with the PDF as the first file and the HTML page and a source archive
+attached (ADR 0004). The workflow never publishes: review the draft on
+Zenodo and publish it there yourself. `zenodo: production` deposits on
+zenodo.org; the default, `sandbox`, uses sandbox.zenodo.org.
+
+1. Create a personal access token on that Zenodo (scopes `deposit:write`
+   and `deposit:actions`) and store it as the repository secret
+   `ZENODO_TOKEN`.
+2. Put a `zenodo.yml` beside the paper (see [example/zenodo.yml](example/zenodo.yml)):
+   title, description, creators with ORCID and affiliation, licence,
+   keywords and related identifiers.
+3. Call the reusable workflow from `.github/workflows/paper-release.yml`:
+
+```yaml
+on:
+  push:
+    tags: ["paper-v*"]
+jobs:
+  deposit:
+    uses: StevenAston/sci.pub.kit/.github/workflows/zenodo-deposit.yml@main
+    with:
+      paper-dir: paper
+      tex-packages: tex-packages.txt   # copy of the kit's list; required
+      zenodo: production               # or sandbox (the default)
+    secrets:
+      zenodo-token: ${{ secrets.ZENODO_TOKEN }}
+```
+
+4. Tag and push: `git tag paper-v0.1.0 && git push origin paper-v0.1.0`.
+   The job summary links to the draft.
+
+The version comes from the tag. Until a version is published, each tag makes
+a separate draft. After you publish the first one, add its record id to
+`zenodo.yml` as `record: <id>`, and later tags make new-version drafts of it.
+The project needs a pixi environment with Quarto (and Node.js for HTML).
+
+To check the render and the request bodies without touching Zenodo, pass
+`dry-run: true` (for example from a `workflow_dispatch` input, as this
+repository's `paper-release.yml` does). The files and request bodies are
+uploaded as the `zenodo-dry-run` artifact, and no token is needed.
+
 ## Development
 
 ```
